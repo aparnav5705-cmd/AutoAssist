@@ -20,7 +20,8 @@ By replacing traditional fragmented paper logs and informal communication channe
 4. **Emergency Roadside Rescue & Logistics:** Provide coordinated 24/7 roadside breakdown assistance and doorstep pickup/drop tracking.
 5. **System-Calculated Invoicing:** Prevent manual billing discrepancies through automated subtotal, tax, and discount computations directly derived from database records.
 6. **Robust Administrative Governance & Introspection:** Equip system supervisors with comprehensive monitoring, action audit trails, and a safe, parameterized database management interface to inspect all 24 schema tables without raw browser SQL execution.
-7. **Strict Relational Integrity:** Enforce foreign key constraints (`PRAGMA foreign_keys = ON;`), custom `CHECK` constraints, unique keys, and indexed queries using native standard library `sqlite3` without third-party ORMs.
+7. **Strict Relational Integrity:** Maintain relational integrity using SQLite foreign keys, CHECK constraints, unique constraints, and indexes. The application uses a hybrid database-access approach combining SQLAlchemy ORM and native Python sqlite3 operations.
+
 
 ---
 
@@ -52,12 +53,10 @@ By replacing traditional fragmented paper logs and informal communication channe
 
 ## 5. Technology Stack
 
-- **Backend Framework:** Python 3.10+, Flask 3.0+ (Modular MVC architecture using Blueprints)
-- **Database Engine:** SQLite 3 utilizing native Python standard library `sqlite3` (No ORM, 100% parameterized SQL `?`)
-- **Frontend Presentation:** Jinja2 templating, HTML5, CSS3, JavaScript (ES6)
-- **UI Framework & Design System:** Bootstrap 5.3, Bootstrap Icons 1.11, Custom Automotive Design Tokens (`static/css/style.css`)
-- **Security Primitives:** `werkzeug.security` (PBKDF2 with SHA-256 password hashing), secure random hex tokens, RBAC decorators
-- **Testing Framework:** Python standard library `unittest`
+- **Database Engine:** SQLite 3
+- **ORM:** SQLAlchemy 2.x with Flask-SQLAlchemy
+- **Database Access:** Hybrid approach using SQLAlchemy ORM for mapped models and Python's built-in sqlite3 module for direct SQL operations.
+
 
 ---
 
