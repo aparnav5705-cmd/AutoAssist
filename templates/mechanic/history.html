@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Service History – Mechanic Console – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="py-4" style="background-color: #0B1120; min-height: calc(100vh - 140px);">
+    <div class="container-fluid px-lg-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="text-white fw-bold mb-1">Completed Service History</h3>
+                <p class="text-secondary-subtle small mb-0">Record of all completed vehicle service jobs executed by you.</p>
+            </div>
+            <a href="{{ url_for('mechanic.dashboard') }}" class="btn btn-dark-surface btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+
+        <div class="card border-saas" style="background-color: #151F30;">
+            <div class="card-body p-0">
+                {% if jobs %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0 align-middle" style="background-color: #151F30;">
+                        <thead>
+                            <tr class="text-secondary-subtle small text-uppercase border-bottom border-saas" style="background-color: #0E1726;">
+                                <th class="ps-4 py-3">Booking #</th>
+                                <th>Customer</th>
+                                <th>Vehicle</th>
+                                <th>Service Package</th>
+                                <th>Completion Date</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in jobs %}
+                            <tr class="border-bottom border-saas">
+                                <td class="ps-4 fw-bold text-accent">
+                                    #{{ b.booking_number or ('BK-' ~ b.id) }}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-white">{{ b.customer.name if b.customer else 'Customer' }}</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-white">{{ b.vehicle.brand if b.vehicle else '' }} {{ b.vehicle.model if b.vehicle else '' }}</div>
+                                    <div class="badge bg-dark-surface text-accent border border-saas" style="font-size: 0.72rem;">
+                                        {{ b.vehicle.registration_number if b.vehicle else '' }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-white">{{ b.service.name if b.service else 'Service Package' }}</div>
+                                </td>
+                                <td>
+                                    <div class="text-white small fw-medium">
+                                        {{ b.completion_time.strftime('%Y-%m-%d') if b.completion_time and b.completion_time is hasattr('strftime') else (b.booking_date or 'Completed') }}
+                                    </div>
+                                </td>
+                                <td>
+                                    {% set st = (b.status or '').lower() %}
+                                    {% if st == 'completed' %}
+                                        <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Completed</span>
+                                    {% elif st in ('ready_for_pickup', 'ready_for_delivery') %}
+                                        <span class="badge bg-info text-dark">Ready for Pickup</span>
+                                    {% elif st == 'closed' %}
+                                        <span class="badge bg-success">Closed</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ b.status|title }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="{{ url_for('mechanic.job_details', booking_id=b.id) }}" class="btn btn-dark-surface btn-sm">
+                                        <i class="bi bi-eye me-1"></i> View Record
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-clock-history text-secondary-subtle" style="font-size: 3rem;"></i>
+                    <h5 class="text-white mt-2">No Service History Records</h5>
+                    <p class="text-secondary-subtle small mb-0">Completed service jobs will appear in this history list.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

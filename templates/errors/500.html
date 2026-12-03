@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}500 – Internal Server Error | AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-5 my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6 text-center">
+            <div class="card border-0 shadow-lg p-5 rounded-4 bg-white">
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger bg-opacity-10 text-danger p-4 mb-2" style="width: 100px; height: 100px;">
+                        <i class="bi bi-exclamation-octagon-fill display-4"></i>
+                    </div>
+                </div>
+                <h1 class="display-4 fw-bold text-dark mb-2">500</h1>
+                <h4 class="fw-semibold text-danger mb-3">Mechanical Stall – Server Error</h4>
+                <p class="text-muted mb-4 lead fs-6">
+                    Our platform engine encountered an unexpected mechanical stall while executing your request. The issue has been registered.
+                </p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{{ url_for('main.index') }}" class="btn btn-warning px-4 py-2 fw-semibold text-dark">
+                        <i class="bi bi-house-door-fill me-2"></i> Return to Homepage
+                    </a>
+                    <button onclick="window.location.reload();" class="btn btn-outline-secondary px-4 py-2">
+                        <i class="bi bi-arrow-clockwise me-2"></i> Retry Request
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

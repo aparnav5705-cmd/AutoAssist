@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Workshop Details – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Breadcrumbs -->
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small">
+                    <li class="breadcrumb-item"><a href="{{ url_for('workshop.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('workshop.profile') }}" class="text-decoration-none">Profile</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Edit Details</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0 d-flex align-items-center">
+                        <i class="bi bi-pencil-square text-primary me-2"></i> Edit Workshop Information
+                    </h5>
+                    <p class="text-muted small mb-0">Update contact details, facility address, and operational business hours.</p>
+                </div>
+
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('workshop.edit_profile') }}" novalidate>
+                        <!-- General Info -->
+                        <h6 class="fw-bold text-primary mb-3">General Facility Details</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-12">
+                                <label for="name" class="form-label fw-semibold">Workshop Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="name" name="name"
+                                       value="{{ workshop.name }}" required autofocus>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="email" class="form-label fw-semibold">Business Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="email" name="email"
+                                       value="{{ workshop.email }}" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label fw-semibold">Contact Phone <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" id="phone" name="phone"
+                                       value="{{ workshop.phone }}" required>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label for="description" class="form-label fw-semibold">Description & Facilities</label>
+                                <textarea class="form-control" id="description" name="description" rows="3"
+                                          placeholder="Describe workshop services, two-post car lifts, two-wheeler service ramps, denting & painting bays, etc.">{{ workshop.description or '' }}</textarea>
+                            </div>
+                        </div>
+
+                        <!-- Location & Address -->
+                        <h6 class="fw-bold text-primary mb-3">Address & Location</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-12">
+                                <label for="address" class="form-label fw-semibold">Street Address <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="address" name="address"
+                                       value="{{ workshop.address }}" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="city" class="form-label fw-semibold">City</label>
+                                <input type="text" class="form-control" id="city" name="city"
+                                       value="{{ workshop.city }}" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="state" class="form-label fw-semibold">State</label>
+                                <input type="text" class="form-control" id="state" name="state"
+                                       value="{{ workshop.state }}" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="pincode" class="form-label fw-semibold">Pincode / Postal Code</label>
+                                <input type="text" class="form-control font-monospace" id="pincode" name="pincode"
+                                       value="{{ workshop.pincode or workshop.postal_code or '' }}" placeholder="e.g. 98101" required>
+                            </div>
+                        </div>
+
+                        <!-- Business Hours -->
+                        <h6 class="fw-bold text-primary mb-3">Operating Hours</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="opening_time" class="form-label fw-semibold">Opening Time</label>
+                                <input type="text" class="form-control" id="opening_time" name="opening_time"
+                                       value="{{ workshop.opening_time or '09:00 AM' }}" placeholder="e.g. 08:30 AM">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="closing_time" class="form-label fw-semibold">Closing Time</label>
+                                <input type="text" class="form-control" id="closing_time" name="closing_time"
+                                       value="{{ workshop.closing_time or '07:00 PM' }}" placeholder="e.g. 06:30 PM">
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <a href="{{ url_for('workshop.profile') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                <i class="bi bi-check-lg me-1"></i> Save Workshop Information
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

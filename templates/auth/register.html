@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="py-5" style="background-color: #0B1120; min-height: calc(100vh - 140px);">
+    <div class="container py-lg-4" style="max-width: 1120px;">
+        <div class="auth-split-card row g-0">
+            <!-- Left Side: Automotive Platform Value & Perks -->
+            <div class="col-lg-5 auth-brand-side text-white d-none d-lg-flex position-relative" 
+                 style="background-image: url('{{ url_for('static', filename='images/hero_workshop_bg.jpg') }}'); min-height: 640px;">
+                <div class="auth-brand-overlay"></div>
+                
+                <div class="position-relative d-flex flex-column justify-content-between h-100" style="z-index: 2;">
+                    <!-- Brand Top -->
+                    <div>
+                        <div class="hero-badge mb-3">
+                            <i class="bi bi-shield-check"></i> JOIN AUTOASSIST
+                        </div>
+                        <h2 class="display-6 fw-bold text-white mb-2" style="letter-spacing: -0.02em;">
+                            Smart Vehicle Care, <span class="text-accent">Simplified.</span>
+                        </h2>
+                        <p class="text-secondary-subtle small mb-4 lh-base" style="color: #94A3B8;">
+                            Create your account to unlock private vehicle garage management, on-demand maintenance bookings, and 24/7 roadside assistance.
+                        </p>
+
+                        <!-- Key Benefits List -->
+                        <div class="d-flex flex-column gap-3 mt-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon-wrapper rounded-circle p-2 bg-warning bg-opacity-10 text-accent">
+                                    <i class="bi bi-car-front-fill fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold text-white small">Digital Vehicle Garage</div>
+                                    <div class="text-secondary-subtle" style="font-size: 0.75rem;">Store service logs, mileage, and vehicle profiles</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon-wrapper rounded-circle p-2 bg-info bg-opacity-10 text-info">
+                                    <i class="bi bi-calendar2-check-fill fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold text-white small">Transparent Bookings</div>
+                                    <div class="text-secondary-subtle" style="font-size: 0.75rem;">Direct scheduling with certified partner workshops</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon-wrapper rounded-circle p-2 bg-danger bg-opacity-10 text-danger">
+                                    <i class="bi bi-geo-alt-fill fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold text-white small">24/7 Roadside Rescue</div>
+                                    <div class="text-secondary-subtle" style="font-size: 0.75rem;">Emergency breakdown callouts with live status updates</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon-wrapper rounded-circle p-2 bg-success bg-opacity-10 text-success">
+                                    <i class="bi bi-buildings-fill fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold text-white small">Workshop Growth Suite</div>
+                                    <div class="text-secondary-subtle" style="font-size: 0.75rem;">Manage mechanics, repair jobs, and customer invoicing</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Status Indicator -->
+                    <div class="pt-4 border-top border-saas small text-secondary-subtle d-flex align-items-center justify-content-between">
+                        <span><i class="bi bi-check-circle-fill text-success me-1"></i> Free Registration</span>
+                        <span class="badge bg-saas-elevated text-accent border border-saas">Verified Platform</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Dark Glassmorphic Registration Form -->
+            <div class="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-center" style="background-color: #151F30;">
+                <div class="mb-4">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-saas-elevated text-accent border border-saas">
+                            <i class="bi bi-person-plus-fill me-1"></i> New Account Registration
+                        </span>
+                        <a href="{{ url_for('main.index') }}" class="small text-secondary-subtle text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Home
+                        </a>
+                    </div>
+                    <h3 class="fw-bold text-white mb-1">Create Your Account</h3>
+                    <p class="text-secondary-subtle small mb-0">Join AutoAssist as a vehicle owner or register your workshop.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+                    <!-- Role Selection Cards -->
+                    <div class="mb-4">
+                        <label class="form-label text-white small fw-semibold mb-2">I want to register as:</label>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="role-selector-card d-block p-3 rounded-3 border h-100 position-relative" id="card_role_customer" style="cursor: pointer; background: #1E293B; border-color: #334155; transition: all 0.2s ease;">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <input class="form-check-input mt-1" type="radio" name="role" id="role_customer" value="customer"
+                                               {% if form_data.get('role', 'customer') == 'customer' %}checked{% endif %}
+                                               onchange="toggleWorkshopFields()">
+                                        <div class="w-100">
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <span class="text-white fw-bold small"><i class="bi bi-person-fill text-accent me-1"></i> Vehicle Owner</span>
+                                                <span class="badge bg-primary bg-opacity-10 text-info border border-info border-opacity-25" style="font-size: 0.65rem;">Customer</span>
+                                            </div>
+                                            <div class="text-secondary-subtle mt-1" style="font-size: 0.74rem; line-height: 1.3;">
+                                                Book maintenance, track repairs &amp; request 24/7 roadside rescue.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="role-selector-card d-block p-3 rounded-3 border h-100 position-relative" id="card_role_workshop" style="cursor: pointer; background: #1E293B; border-color: #334155; transition: all 0.2s ease;">
+                                    <div class="d-flex align-items-start gap-2">
+                                        <input class="form-check-input mt-1" type="radio" name="role" id="role_workshop" value="workshop_admin"
+                                               {% if form_data.get('role') == 'workshop_admin' %}checked{% endif %}
+                                               onchange="toggleWorkshopFields()">
+                                        <div class="w-100">
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <span class="text-white fw-bold small"><i class="bi bi-wrench-adjustable-circle-fill text-warning me-1"></i> Workshop Owner</span>
+                                                <span class="badge bg-warning bg-opacity-10 text-accent border border-warning border-opacity-25" style="font-size: 0.65rem;">Garage Admin</span>
+                                            </div>
+                                            <div class="text-secondary-subtle mt-1" style="font-size: 0.74rem; line-height: 1.3;">
+                                                Manage garage jobs, assign mechanics &amp; handle invoices.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personal / Account Holder Information -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-12">
+                            <label for="name" class="form-label text-white small fw-semibold">
+                                <span id="label_owner_name">Full Name</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-saas-elevated border-saas text-secondary-subtle">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <input type="text" class="form-control form-control-dark" id="name" name="name"
+                                       value="{{ form_data.get('name', '') }}" placeholder="e.g. John Doe" required autofocus>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="email" class="form-label text-white small fw-semibold">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-saas-elevated border-saas text-secondary-subtle">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                <input type="email" class="form-control form-control-dark" id="email" name="email"
+                                       value="{{ form_data.get('email', '') }}" placeholder="name@example.com" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label text-white small fw-semibold">Phone Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-saas-elevated border-saas text-secondary-subtle">
+                                    <i class="bi bi-telephone"></i>
+                                </span>
+                                <input type="tel" class="form-control form-control-dark" id="phone" name="phone"
+                                       value="{{ form_data.get('phone', '') }}" placeholder="+91 98765 43210" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Workshop Specific Details (Shown only if Workshop Owner is selected) -->
+                    <div id="workshop_details_section" class="mb-4 p-3 rounded-3 border" style="background: rgba(30, 41, 59, 0.45); border-color: rgba(245, 179, 1, 0.25) !important; display: none;">
+                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                            <i class="bi bi-buildings-fill text-accent"></i>
+                            <span class="text-white fw-semibold small">Workshop / Garage Information</span>
+                            <span class="badge bg-warning bg-opacity-10 text-accent border border-warning border-opacity-25 ms-auto" style="font-size: 0.68rem;">Instant Setup</span>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="workshop_name" class="form-label text-white small fw-semibold">Workshop Name <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-saas-elevated border-saas text-secondary-subtle">
+                                        <i class="bi bi-tools"></i>
+                                    </span>
+                                    <input type="text" class="form-control form-control-dark" id="workshop_name" name="workshop_name"
+                                           value="{{ form_data.get('workshop_name', '') }}" placeholder="e.g. Apex Auto Care &amp; Performance">
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="workshop_address" class="form-label text-white small fw-semibold">Workshop Street Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-saas-elevated border-saas text-secondary-subtle">
+                                        <i class="bi bi-geo-alt"></i>
+                                    </span>
+                                    <input type="text" class="form-control form-control-dark" id="workshop_address" name="workshop_address"
+                                           value="{{ form_data.get('workshop_address', '') }}" placeholder="e.g. 104 Service Lane, Bypass Junction">
+                                </div>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label for="workshop_city" class="form-label text-white small fw-semibold">City</label>
+                                <input type="text" class="form-control form-control-dark" id="workshop_city" name="workshop_city"
+                                       value="{{ form_data.get('workshop_city', '') }}" placeholder="e.g. Kochi">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="workshop_state" class="form-label text-white small fw-semibold">State</label>
+                                <input type="text" class="form-control form-control-dark" id="workshop_state" name="workshop_state"
+                                       value="{{ form_data.get('workshop_state', '') }}" placeholder="e.g. Kerala">
+                            </div>
+
+                            <div class="col-md-3">
+                                <label for="workshop_postal" class="form-label text-white small fw-semibold">Postal Code</label>
+                                <input type="text" class="form-control form-control-dark" id="workshop_postal" name="workshop_postal"
+                                       value="{{ form_data.get('workshop_postal', '') }}" placeholder="e.g. 682001">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Passwords -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="password" class="form-label text-white small fw-semibold">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-saas-elevated border-saas text-secondary-subtle">
+                                    <i class="bi bi-shield-lock"></i>
+                                </span>
+                                <input type="password" class="form-control form-control-dark" id="password" name="password"
+                                       placeholder="Min. 8 characters" required>
+                            </div>
+                            <div class="text-secondary-subtle mt-1" style="font-size: 0.72rem;">Min 8 chars with letters &amp; numbers.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="confirm_password" class="form-label text-white small fw-semibold">Confirm Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-saas-elevated border-saas text-secondary-subtle">
+                                    <i class="bi bi-shield-check"></i>
+                                </span>
+                                <input type="password" class="form-control form-control-dark" id="confirm_password" name="confirm_password"
+                                       placeholder="Re-enter password" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-gold btn-hero shadow-sm">
+                            <i class="bi bi-check-circle-fill me-2"></i> <span id="submit_btn_text">Register Account</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Login Redirect Footer -->
+                <div class="mt-4 pt-3 border-top border-saas text-center">
+                    <p class="small text-secondary-subtle mb-0">
+                        Already have an account?
+                        <a href="{{ url_for('auth.login') }}" class="text-accent text-decoration-none fw-semibold ms-1">
+                            Sign In Here &rarr;
+                        </a>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleWorkshopFields() {
+    const isWorkshop = document.getElementById("role_workshop") && document.getElementById("role_workshop").checked;
+    const section = document.getElementById("workshop_details_section");
+    const wsNameInput = document.getElementById("workshop_name");
+    const submitBtnText = document.getElementById("submit_btn_text");
+    const cardCustomer = document.getElementById("card_role_customer");
+    const cardWorkshop = document.getElementById("card_role_workshop");
+    const labelOwner = document.getElementById("label_owner_name");
+
+    if (section) {
+        section.style.display = isWorkshop ? "block" : "none";
+    }
+    if (wsNameInput) {
+        wsNameInput.required = isWorkshop;
+    }
+    if (submitBtnText) {
+        submitBtnText.textContent = isWorkshop ? "Register Workshop & Account" : "Register Account";
+    }
+    if (labelOwner) {
+        labelOwner.textContent = isWorkshop ? "Owner / Manager Full Name" : "Full Name";
+    }
+    if (cardCustomer && cardWorkshop) {
+        if (isWorkshop) {
+            cardWorkshop.style.borderColor = "#F5B301";
+            cardWorkshop.style.background = "rgba(245, 179, 1, 0.12)";
+            cardCustomer.style.borderColor = "#334155";
+            cardCustomer.style.background = "#1E293B";
+        } else {
+            cardCustomer.style.borderColor = "#F5B301";
+            cardCustomer.style.background = "rgba(245, 179, 1, 0.12)";
+            cardWorkshop.style.borderColor = "#334155";
+            cardWorkshop.style.background = "#1E293B";
+        }
+    }
+}
+document.addEventListener("DOMContentLoaded", toggleWorkshopFields);
+</script>
+{% endblock %}

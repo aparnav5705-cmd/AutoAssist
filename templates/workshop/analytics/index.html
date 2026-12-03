@@ -1,0 +1,606 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics &amp; Performance Reports – {{ workshop.name }}{% endblock %}
+
+{% block content %}
+<div class="project-wallpaper py-4">
+    <div class="container-fluid px-lg-4">
+
+        <!-- 1. HEADER & PERIOD SELECTOR -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom border-saas">
+            <div>
+                <nav aria-label="breadcrumb" class="mb-1">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('workshop.dashboard') }}" class="text-accent text-decoration-none">Dashboard</a></li>
+                        <li class="breadcrumb-item active text-secondary-subtle" aria-current="page">Analytics &amp; Reports</li>
+                    </ol>
+                </nav>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-warning bg-opacity-10 text-accent border border-warning border-opacity-25 px-2 py-1">
+                        <i class="bi bi-graph-up-arrow me-1"></i> Performance Intelligence
+                    </span>
+                    <span class="badge bg-saas-elevated text-secondary-subtle border border-saas">
+                        {{ analytics.period_label }}
+                    </span>
+                </div>
+                <h2 class="text-white fw-bold mb-1">{{ workshop.name }} – Business Analytics</h2>
+                <p class="text-secondary-subtle small mb-0">Visual diagrams, revenue growth, booking milestones, and technician workload analysis.</p>
+            </div>
+
+            <!-- Controls: Period Filter & CSV Export -->
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="btn-group shadow-sm" role="group" aria-label="Time Period Filter">
+                    <a href="{{ url_for('workshop.analytics', period='weekly') }}" class="btn btn-sm btn-touch {% if period == 'weekly' %}btn-gold{% else %}btn-dark-surface{% endif %}">
+                        Weekly
+                    </a>
+                    <a href="{{ url_for('workshop.analytics', period='monthly') }}" class="btn btn-sm btn-touch {% if period == 'monthly' or not period %}btn-gold{% else %}btn-dark-surface{% endif %}">
+                        Monthly
+                    </a>
+                    <a href="{{ url_for('workshop.analytics', period='yearly') }}" class="btn btn-sm btn-touch {% if period == 'yearly' %}btn-gold{% else %}btn-dark-surface{% endif %}">
+                        Yearly
+                    </a>
+                </div>
+
+                <a href="{{ url_for('workshop.export_report', period=period) }}" class="btn btn-dark-surface btn-sm btn-touch shadow-sm text-accent">
+                    <i class="bi bi-download me-1"></i> Export CSV
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. EXECUTIVE SUMMARY STAT CARDS -->
+        <div class="row g-3 mb-4">
+            <!-- Metric 1: Settled Revenue -->
+            <div class="col-6 col-lg-3">
+                <div class="touch-card h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Settled Revenue</div>
+                            <div class="fs-3 fw-bold text-success mt-1">₹{{ "%.2f"|format(analytics.total_revenue) }}</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-success" style="background: rgba(34, 197, 94, 0.12);">
+                            <i class="bi bi-cash-stack fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-secondary-subtle small d-flex justify-content-between">
+                        <span>Pending: ₹{{ "%.2f"|format(analytics.pending_revenue) }}</span>
+                        <span class="text-accent">{{ analytics.total_invoices }} Invoices</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metric 2: Total Service Bookings -->
+            <div class="col-6 col-lg-3">
+                <div class="touch-card h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Total Bookings</div>
+                            <div class="fs-3 fw-bold text-white mt-1">{{ analytics.total_bookings }}</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-primary" style="background: rgba(59, 130, 246, 0.12);">
+                            <i class="bi bi-calendar2-check fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-secondary-subtle small d-flex justify-content-between">
+                        <span class="text-info">{{ analytics.active_bookings }} Active</span>
+                        <span class="text-success">{{ analytics.completed_bookings }} Completed</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metric 3: Completion Rate -->
+            <div class="col-6 col-lg-3">
+                <div class="touch-card h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Completion Rate</div>
+                            <div class="fs-3 fw-bold text-warning mt-1">{{ analytics.completion_rate }}%</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-warning" style="background: rgba(255, 184, 0, 0.12);">
+                            <i class="bi bi-patch-check-fill fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-secondary-subtle small d-flex justify-content-between">
+                        <span>Avg Order: ₹{{ "%.2f"|format(analytics.avg_order_value) }}</span>
+                        <span class="text-danger">{{ analytics.cancelled_bookings }} Cancelled</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metric 4: Customer Satisfaction -->
+            <div class="col-6 col-lg-3">
+                <div class="touch-card h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Customer Rating</div>
+                            <div class="fs-3 fw-bold text-accent mt-1">{{ analytics.avg_rating }} <small class="fs-6 text-secondary-subtle">/ 5</small></div>
+                        </div>
+                        <div class="rounded-3 p-2 text-accent" style="background: rgba(245, 179, 1, 0.12);">
+                            <i class="bi bi-star-fill fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-secondary-subtle small d-flex justify-content-between">
+                        <span>Based on {{ analytics.total_reviews }} reviews</span>
+                        <a href="{{ url_for('workshop.feedback_list') }}" class="text-accent text-decoration-none">View Feedback &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. VISUAL DIAGRAMS ROW 1: REVENUE TIMELINE & BOOKING STATUS DOUGHNUT -->
+        <div class="row g-4 mb-4">
+            <!-- Diagram 1: Monthly Settled Revenue Trend (Bar & Trend Diagram) -->
+            <div class="col-lg-8">
+                <div class="card border-saas h-100 bg-saas-card shadow-sm">
+                    <div class="card-header border-saas py-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="fw-bold mb-0 text-white">
+                                <i class="bi bi-bar-chart-fill text-accent me-2"></i> Monthly Revenue Trend &amp; Growth
+                            </h5>
+                            <small class="text-secondary-subtle">Settled billing distribution over the last 6 months</small>
+                        </div>
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">
+                            ₹{{ "%.2f"|format(analytics.total_revenue) }} Settled
+                        </span>
+                    </div>
+                    <div class="card-body p-3 p-md-4">
+                        <div style="position: relative; height: 280px; width: 100%;">
+                            <canvas id="revenueTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagram 2: Booking Status Breakdown (Doughnut Diagram) -->
+            <div class="col-lg-4">
+                <div class="card border-saas h-100 bg-saas-card shadow-sm">
+                    <div class="card-header border-saas py-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="fw-bold mb-0 text-white">
+                                <i class="bi bi-pie-chart-fill text-info me-2"></i> Bookings Status
+                            </h5>
+                            <small class="text-secondary-subtle">Live pipeline distribution</small>
+                        </div>
+                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1">
+                            {{ analytics.total_bookings }} Total
+                        </span>
+                    </div>
+                    <div class="card-body p-3 p-md-4 d-flex flex-column align-items-center justify-content-center">
+                        <div style="position: relative; height: 210px; width: 100%; max-width: 250px;">
+                            <canvas id="bookingStatusChart"></canvas>
+                        </div>
+                        <div class="d-flex justify-content-center gap-3 mt-3 flex-wrap small">
+                            <span class="d-flex align-items-center gap-1 text-info">
+                                <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: #38BDF8;"></span>
+                                Active: <strong>{{ analytics.active_bookings }}</strong>
+                            </span>
+                            <span class="d-flex align-items-center gap-1 text-success">
+                                <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: #22C55E;"></span>
+                                Completed: <strong>{{ analytics.completed_bookings }}</strong>
+                            </span>
+                            <span class="d-flex align-items-center gap-1 text-danger">
+                                <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: #EF4444;"></span>
+                                Cancelled: <strong>{{ analytics.cancelled_bookings }}</strong>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. VISUAL DIAGRAMS ROW 2: TECHNICIAN WORKLOAD & TOP SERVICES REVENUE -->
+        <div class="row g-4 mb-4">
+            <!-- Diagram 3: Technician Workload (Grouped Horizontal Bar Chart) -->
+            <div class="col-lg-6">
+                <div class="card border-saas h-100 bg-saas-card shadow-sm">
+                    <div class="card-header border-saas py-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="fw-bold mb-0 text-white">
+                                <i class="bi bi-people-fill text-accent me-2"></i> Technician Productivity Diagram
+                            </h5>
+                            <small class="text-secondary-subtle">Assigned workload vs. completed services comparison</small>
+                        </div>
+                        <a href="{{ url_for('workshop.mechanics') }}" class="btn btn-sm btn-dark-surface btn-touch text-accent">
+                            Roster &rarr;
+                        </a>
+                    </div>
+                    <div class="card-body p-3 p-md-4">
+                        {% if analytics.mechanics_performance %}
+                        <div style="position: relative; height: 260px; width: 100%;">
+                            <canvas id="technicianProductivityChart"></canvas>
+                        </div>
+                        {% else %}
+                        <div class="p-5 text-center text-secondary-subtle">
+                            <i class="bi bi-people display-6 d-block mb-2"></i>
+                            <p class="mb-0 small">No mechanics assigned for this period.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagram 4: Top Service Packages Demand & Revenue (Bar Chart) -->
+            <div class="col-lg-6">
+                <div class="card border-saas h-100 bg-saas-card shadow-sm">
+                    <div class="card-header border-saas py-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="fw-bold mb-0 text-white">
+                                <i class="bi bi-graph-up text-warning me-2"></i> Service Packages Demand
+                            </h5>
+                            <small class="text-secondary-subtle">Estimated revenue contribution by package</small>
+                        </div>
+                        <a href="{{ url_for('workshop.services') }}" class="btn btn-sm btn-dark-surface btn-touch text-accent">
+                            Services &rarr;
+                        </a>
+                    </div>
+                    <div class="card-body p-3 p-md-4">
+                        {% if analytics.top_services %}
+                        <div style="position: relative; height: 260px; width: 100%;">
+                            <canvas id="topServicesChart"></canvas>
+                        </div>
+                        {% else %}
+                        <div class="p-5 text-center text-secondary-subtle">
+                            <i class="bi bi-wrench display-6 d-block mb-2"></i>
+                            <p class="mb-0 small">No package sales recorded yet.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. DETAILED PERFORMANCE TABLES -->
+        <div class="row g-4 mb-4">
+            <!-- Left Column: Top Service Packages Table -->
+            <div class="col-lg-6">
+                <div class="card border-saas h-100 bg-saas-card shadow-sm">
+                    <div class="card-header border-saas py-3 d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold mb-0 text-white">
+                            <i class="bi bi-wrench text-accent me-2"></i> Service Packages Breakdown
+                        </h6>
+                        <span class="badge bg-saas-elevated text-secondary-subtle border border-saas">
+                            {{ analytics.top_services|length }} Packages
+                        </span>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if analytics.top_services %}
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover table-touch align-middle mb-0">
+                                <thead>
+                                    <tr class="text-secondary-subtle small text-uppercase">
+                                        <th class="ps-4">Service</th>
+                                        <th>Category</th>
+                                        <th>Base Price</th>
+                                        <th>Bookings</th>
+                                        <th class="text-end pe-4">Estimated Rev</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for svc in analytics.top_services %}
+                                    <tr>
+                                        <td class="ps-4 fw-semibold text-white">{{ svc.service_name }}</td>
+                                        <td><span class="badge bg-saas-elevated text-secondary-subtle border border-saas">{{ svc.category_name or 'General' }}</span></td>
+                                        <td class="text-secondary-subtle">₹{{ "%.2f"|format(svc.price) }}</td>
+                                        <td><span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">{{ svc.bookings_count }}</span></td>
+                                        <td class="text-end pe-4 fw-bold font-monospace text-accent">₹{{ "%.2f"|format(svc.estimated_revenue) }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="p-4 text-center text-secondary-subtle">
+                            <p class="mb-0 small">No service package activity recorded in this period.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Technician Productivity Table -->
+            <div class="col-lg-6">
+                <div class="card border-saas h-100 bg-saas-card shadow-sm">
+                    <div class="card-header border-saas py-3 d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold mb-0 text-white">
+                            <i class="bi bi-person-badge text-accent me-2"></i> Technician Roster Performance
+                        </h6>
+                        <span class="badge bg-saas-elevated text-secondary-subtle border border-saas">
+                            {{ analytics.mechanics_performance|length }} Mechanics
+                        </span>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if analytics.mechanics_performance %}
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover table-touch align-middle mb-0">
+                                <thead>
+                                    <tr class="text-secondary-subtle small text-uppercase">
+                                        <th class="ps-4">Mechanic</th>
+                                        <th>Specialization</th>
+                                        <th>Status</th>
+                                        <th>Assigned</th>
+                                        <th class="text-end pe-4">Completed</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for mech in analytics.mechanics_performance %}
+                                    <tr>
+                                        <td class="ps-4 fw-semibold text-white">{{ mech.name }}</td>
+                                        <td><span class="text-secondary-subtle small">{{ mech.specialization or 'General' }}</span></td>
+                                        <td>
+                                            <span class="badge bg-{% if mech.availability_status == 'available' %}success{% elif mech.availability_status == 'busy' %}warning text-dark{% else %}secondary{% endif %} bg-opacity-10 text-{% if mech.availability_status == 'available' %}success{% elif mech.availability_status == 'busy' %}warning{% else %}secondary{% endif %} border text-capitalize">
+                                                {{ mech.availability_status }}
+                                            </span>
+                                        </td>
+                                        <td><span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">{{ mech.total_assigned_jobs }}</span></td>
+                                        <td class="text-end pe-4 fw-bold font-monospace text-success">{{ mech.completed_jobs }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="p-4 text-center text-secondary-subtle">
+                            <p class="mb-0 small">No active mechanics assigned yet.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js Visualization Engine -->
+<script src="{{ url_for('static', filename='js/chart.min.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // 1. Configure Dark SaaS Theme defaults for Chart.js
+    if (typeof Chart === 'undefined') return;
+
+    Chart.defaults.color = '#94A3B8';
+    Chart.defaults.borderColor = 'rgba(34, 49, 71, 0.6)';
+    Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+
+    // 2. DIAGRAM 1: Monthly Settled Revenue Trend Bar Chart
+    const revCtx = document.getElementById('revenueTrendChart');
+    if (revCtx) {
+        const revLabels = {{ analytics.revenue_trend | map(attribute='month_label') | list | tojson }};
+        const revValues = {{ analytics.revenue_trend | map(attribute='paid_sum') | list | tojson }};
+
+        new Chart(revCtx, {
+            type: 'bar',
+            data: {
+                labels: revLabels,
+                datasets: [{
+                    label: 'Settled Revenue (₹)',
+                    data: revValues,
+                    backgroundColor: 'rgba(255, 184, 0, 0.82)',
+                    hoverBackgroundColor: '#FFB800',
+                    borderColor: '#FFB800',
+                    borderWidth: 1.5,
+                    borderRadius: 6,
+                    maxBarThickness: 46
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1E293B',
+                        titleColor: '#FFFFFF',
+                        bodyColor: '#FFB800',
+                        borderColor: '#223147',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(ctx) {
+                                return ' Settled Revenue: ₹' + Number(ctx.raw || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(34, 49, 71, 0.5)' },
+                        ticks: {
+                            callback: function(val) {
+                                return '₹' + Number(val).toLocaleString('en-IN');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // 3. DIAGRAM 2: Bookings Status Breakdown Doughnut Chart
+    const statusCtx = document.getElementById('bookingStatusChart');
+    if (statusCtx) {
+        const activeCount = {{ analytics.active_bookings }};
+        const completedCount = {{ analytics.completed_bookings }};
+        const cancelledCount = {{ analytics.cancelled_bookings }};
+
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Active In-Progress', 'Completed', 'Cancelled'],
+                datasets: [{
+                    data: [activeCount, completedCount, cancelledCount],
+                    backgroundColor: [
+                        '#38BDF8', // Sky blue
+                        '#22C55E', // Emerald green
+                        '#EF4444'  // Coral red
+                    ],
+                    borderColor: '#151F30',
+                    borderWidth: 3,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '72%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1E293B',
+                        titleColor: '#FFFFFF',
+                        bodyColor: '#F8FAFC',
+                        borderColor: '#223147',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(ctx) {
+                                return ' ' + ctx.label + ': ' + ctx.raw + ' bookings';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // 4. DIAGRAM 3: Technician Workload Horizontal Bar Chart
+    const mechCtx = document.getElementById('technicianProductivityChart');
+    if (mechCtx) {
+        const mechNames = {{ analytics.mechanics_performance | map(attribute='name') | list | tojson }};
+        const mechAssigned = {{ analytics.mechanics_performance | map(attribute='total_assigned_jobs') | list | tojson }};
+        const mechCompleted = {{ analytics.mechanics_performance | map(attribute='completed_jobs') | list | tojson }};
+
+        new Chart(mechCtx, {
+            type: 'bar',
+            data: {
+                labels: mechNames,
+                datasets: [
+                    {
+                        label: 'Assigned Jobs',
+                        data: mechAssigned,
+                        backgroundColor: 'rgba(56, 189, 248, 0.85)',
+                        borderColor: '#38BDF8',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Completed Jobs',
+                        data: mechCompleted,
+                        backgroundColor: 'rgba(34, 197, 94, 0.85)',
+                        borderColor: '#22C55E',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { boxWidth: 12, padding: 12 }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1E293B',
+                        titleColor: '#FFFFFF',
+                        borderColor: '#223147',
+                        borderWidth: 1,
+                        padding: 10
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 },
+                        grid: { color: 'rgba(34, 49, 71, 0.5)' }
+                    },
+                    y: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    // 5. DIAGRAM 4: Top Service Packages Demand & Revenue Bar Chart
+    const svcCtx = document.getElementById('topServicesChart');
+    if (svcCtx) {
+        const svcNames = {{ analytics.top_services | map(attribute='service_name') | list | tojson }};
+        const svcRevs = {{ analytics.top_services | map(attribute='estimated_revenue') | list | tojson }};
+
+        // Shorten long labels for clean mobile & card fit
+        const formattedLabels = svcNames.map(function(name) {
+            return name.length > 22 ? name.substring(0, 20) + '...' : name;
+        });
+
+        new Chart(svcCtx, {
+            type: 'bar',
+            data: {
+                labels: formattedLabels,
+                datasets: [{
+                    label: 'Estimated Revenue (₹)',
+                    data: svcRevs,
+                    backgroundColor: 'rgba(255, 184, 0, 0.75)',
+                    hoverBackgroundColor: '#FFB800',
+                    borderColor: '#FFB800',
+                    borderWidth: 1.5,
+                    borderRadius: 6,
+                    maxBarThickness: 42
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1E293B',
+                        titleColor: '#FFFFFF',
+                        bodyColor: '#FFB800',
+                        borderColor: '#223147',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            title: function(items) {
+                                if (!items.length) return '';
+                                const idx = items[0].dataIndex;
+                                return svcNames[idx] || items[0].label;
+                            },
+                            label: function(ctx) {
+                                return ' Estimated Rev: ₹' + Number(ctx.raw || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            maxRotation: 20,
+                            minRotation: 0,
+                            font: { size: 11 }
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(34, 49, 71, 0.5)' },
+                        ticks: {
+                            callback: function(val) {
+                                return '₹' + Number(val).toLocaleString('en-IN');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

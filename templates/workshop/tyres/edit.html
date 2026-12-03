@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Tyre – {{ tyre.brand }} {{ tyre.model }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('workshop.dashboard') }}">Workshop</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('workshop.tyres_list') }}">Tyres Inventory</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Edit {{ tyre.brand }} {{ tyre.model }}</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="bi bi-pencil-square me-2"></i>Edit Tyre Specifications
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('workshop.edit_tyre_route', tyre_id=tyre.id) }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Brand <span class="text-danger">*</span></label>
+                                <input type="text" name="brand" class="form-control" value="{{ tyre.brand }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Model <span class="text-danger">*</span></label>
+                                <input type="text" name="model" class="form-control" value="{{ tyre.model }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Size Specification <span class="text-danger">*</span></label>
+                                <input type="text" name="size" class="form-control" value="{{ tyre.size }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Tyre Construction <span class="text-danger">*</span></label>
+                                <select name="tyre_type" class="form-select" required>
+                                    {% for tt in allowed_tyre_types %}
+                                        <option value="{{ tt }}" {% if tyre.tyre_type == tt %}selected{% endif %}>{{ tt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Season Rating <span class="text-danger">*</span></label>
+                                <select name="season" class="form-select" required>
+                                    {% for sn in allowed_seasons %}
+                                        <option value="{{ sn }}" {% if tyre.season == sn %}selected{% endif %}>{{ sn }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Vehicle Category <span class="text-danger">*</span></label>
+                                <select name="vehicle_type" class="form-select" required>
+                                    {% for vt in allowed_vehicle_types %}
+                                        <option value="{{ vt }}" {% if tyre.vehicle_type == vt %}selected{% endif %}>{{ vt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Unit Price (₹) <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="0.01" name="price" class="form-control" value="{{ '%.2f'|format(tyre.price) }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Stock Quantity <span class="text-danger">*</span></label>
+                                <input type="number" min="0" name="stock_quantity" class="form-control" value="{{ tyre.stock_quantity }}" required>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" name="is_active" value="1" id="editTyreActive" {% if tyre.is_active == 1 %}checked{% endif %}>
+                                    <label class="form-check-label fw-semibold small" for="editTyreActive">Active and Visible to Customers</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                            <a href="{{ url_for('workshop.tyres_list') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Back to Tyres List
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-check-circle me-1"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

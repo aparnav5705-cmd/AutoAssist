@@ -1,0 +1,483 @@
+{% extends "base.html" %}
+
+{% block title %}AutoAssist – Smart Vehicle Care, Simplified.{% endblock %}
+
+{% block content %}
+<!-- =============================================================================
+     1. HERO SECTION (Automotive SaaS Two-Column Layout)
+     ============================================================================= -->
+<section class="hero-saas hero-automotive text-white py-5 position-relative" style="background-image: url('{{ url_for('static', filename='images/hero_workshop_bg.jpg') }}');">
+    <!-- Dark Navy Transparent Overlay -->
+    <div class="hero-overlay"></div>
+
+    <div class="container-xl py-lg-4 position-relative" style="z-index: 2;">
+        <div class="row align-items-center g-4 g-lg-5">
+            <!-- Left Column: Branding, Value Proposition & Actions -->
+            <div class="col-lg-7 pe-lg-4">
+                <div class="mb-3">
+                    <span class="hero-badge">
+                        <i class="bi bi-shield-check"></i> VEHICLE SERVICE MANAGEMENT
+                    </span>
+                </div>
+                
+                <h1 class="display-3 fw-bold text-white mb-1" style="letter-spacing: -0.03em;">
+                    Auto<span class="text-accent">Assist</span>
+                </h1>
+                
+                <div class="text-accent fw-semibold fs-5 mb-2">
+                    Smart Vehicle Care Platform
+                </div>
+
+                <div class="h4 fw-bold text-white mb-3">
+                    Smart Vehicle Care, Simplified.
+                </div>
+                
+                <p class="text-secondary-subtle mb-4 pe-lg-3 fs-6 lh-base" style="max-width: 580px;">
+                    Manage vehicle maintenance, discover service workshops, book repairs, and track service progress through one convenient platform.
+                </p>
+                
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    {% if session.get('user_role') == 'customer' %}
+                        <a href="{{ url_for('customer.new_booking') }}" class="btn btn-gold btn-hero shadow-sm">
+                            <i class="bi bi-calendar-plus fs-5"></i>
+                            <span>Book Service</span>
+                        </a>
+                        <a href="{{ url_for('customer.vehicles') }}" class="btn btn-outline-hero shadow-sm">
+                            <i class="bi bi-car-front fs-5"></i>
+                            <span>My Garage</span>
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-gold btn-hero shadow-sm">
+                            <i class="bi bi-calendar-plus fs-5"></i>
+                            <span>Book Service</span>
+                        </a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-hero shadow-sm">
+                            <i class="bi bi-person-plus fs-5"></i>
+                            <span>Register Account</span>
+                        </a>
+                    {% endif %}
+
+                    <a href="{{ url_for('main.services') }}" class="btn btn-outline-hero shadow-sm">
+                        <i class="bi bi-search fs-5"></i>
+                        <span>Explore Services</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Column: Customer Platform Highlights & Capabilities -->
+            <div class="col-lg-5">
+                <div class="overview-card p-4">
+                    <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom border-saas">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="d-inline-flex align-items-center justify-content-center rounded-2 p-1 bg-warning bg-opacity-10 text-accent">
+                                <i class="bi bi-shield-check fs-5"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0 text-white">Smart Care Features</h5>
+                                <small class="text-secondary-subtle" style="font-size: 0.75rem;">Verified Workshops &amp; Real-time Tracking</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-saas-elevated text-success border border-saas d-flex align-items-center gap-1">
+                            <span class="spinner-grow spinner-grow-sm text-success" style="width: 0.5rem; height: 0.5rem;" role="status"></span>
+                            Live Network
+                        </span>
+                    </div>
+
+                    <!-- 2 x 2 Customer Capabilities Grid -->
+                    <div class="row g-3">
+                        <!-- 1. Verified Workshops -->
+                        <div class="col-6">
+                            <div class="stat-tile-dark h-100">
+                                <div class="stat-tile-icon bg-warning bg-opacity-10 text-accent">
+                                    <i class="bi bi-buildings-fill"></i>
+                                </div>
+                                <div class="stat-tile-val">
+                                    {{ stats.workshops or 2 }}
+                                </div>
+                                <div class="stat-tile-lbl">Verified Workshops</div>
+                                <div class="text-secondary-subtle" style="font-size: 0.72rem;">Certified Service Hubs</div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Active Services -->
+                        <div class="col-6">
+                            <div class="stat-tile-dark h-100">
+                                <div class="stat-tile-icon bg-info bg-opacity-10 text-info">
+                                    <i class="bi bi-wrench-adjustable-circle-fill"></i>
+                                </div>
+                                <div class="stat-tile-val">
+                                    {{ stats.services or 7 }}
+                                </div>
+                                <div class="stat-tile-lbl">Service Packages</div>
+                                <div class="text-secondary-subtle" style="font-size: 0.72rem;">Transparent Pricing</div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Doorstep Pickup & Drop -->
+                        <div class="col-6">
+                            <div class="stat-tile-dark h-100">
+                                <div class="stat-tile-icon bg-success bg-opacity-10 text-success">
+                                    <i class="bi bi-truck"></i>
+                                </div>
+                                <div class="stat-tile-val">
+                                    Pickup
+                                </div>
+                                <div class="stat-tile-lbl">Pickup &amp; Drop</div>
+                                <div class="text-secondary-subtle" style="font-size: 0.72rem;">Convenient Concierge</div>
+                            </div>
+                        </div>
+
+                        <!-- 4. Roadside Assistance -->
+                        <div class="col-6">
+                            <div class="stat-tile-dark h-100">
+                                <div class="stat-tile-icon bg-danger bg-opacity-10 text-danger">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                </div>
+                                <div class="stat-tile-val">
+                                    24/7
+                                </div>
+                                <div class="stat-tile-lbl">Roadside Help</div>
+                                <div class="text-secondary-subtle" style="font-size: 0.72rem;">Breakdown Assistance</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Customer Assurance Badge -->
+                    <div class="mt-4 pt-3 border-top border-saas small text-secondary-subtle d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="d-flex align-items-center gap-1">
+                            <i class="bi bi-check-circle-fill text-accent"></i>
+                            <span>Complete Service Lifecycle Tracking</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================================================
+     1B. SUPPORTED VEHICLE CATEGORIES (Older Cars & Two-Wheelers)
+     ============================================================================= -->
+<section class="py-5 bg-saas-primary text-white border-bottom border-saas">
+    <div class="container-fluid px-lg-5 py-lg-2">
+        <div class="text-center mb-5 max-w-2xl mx-auto">
+            <div class="hero-badge mb-2">MULTI-BRAND LOCAL WORKSHOPS</div>
+            <h2 class="display-6 fw-bold text-white mb-2">Built for Everyday Cars &amp; Two-Wheelers</h2>
+            <p class="text-secondary-subtle fs-6">
+                Connect with trusted independent garages specializing in popular passenger cars, commuter motorcycles, and scooters.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Category 1: Cars -->
+            <div class="col-lg-6">
+                <div class="card border-saas h-100 overflow-hidden" style="background-color: #151F30;">
+                    <div class="position-relative" style="height: 230px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/category_cars.jpg') }}" alt="Independent Car Repair Workshop"
+                             class="w-100 h-100" style="object-fit: cover;">
+                        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(180deg, rgba(11,17,32,0.15) 0%, rgba(21,31,48,0.92) 100%);"></div>
+                        <div class="position-absolute bottom-0 start-0 p-3 d-flex align-items-center gap-2">
+                            <span class="badge bg-warning text-dark fw-bold px-3 py-2">
+                                <i class="bi bi-car-front-fill me-1"></i> CARS
+                            </span>
+                            <span class="badge bg-dark bg-opacity-75 text-white border border-saas">Hatchbacks, Sedans &amp; MUVs</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4 d-flex flex-column">
+                        <h4 class="fw-bold text-white mb-2">Cars &amp; Family Hatchbacks</h4>
+                        <p class="text-secondary-subtle small mb-3">
+                            Reliable maintenance for commonly driven older cars — Maruti 800, Alto, Wagon R, Swift, Zen, Omni, Esteem, Hyundai Santro, Getz, i10, i20, Accent, Tata Indica, Nano, Indigo, Toyota Qualis, Innova, Mahindra Bolero, Scorpio &amp; Honda City.
+                        </p>
+                        <div class="d-flex flex-wrap gap-1 mb-4">
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">Maruti Suzuki</span>
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">Hyundai</span>
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">Tata</span>
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">Toyota</span>
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">Mahindra</span>
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">Honda</span>
+                        </div>
+                        <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top border-saas">
+                            <a href="{{ url_for('main.services', vehicle_type='Car') }}" class="text-accent text-decoration-none small fw-semibold">
+                                View 9 Car Services &rarr;
+                            </a>
+                            <a href="{{ url_for('customer.new_booking', category='Car') if session.get('user_role') == 'customer' else url_for('auth.login', next=url_for('customer.new_booking', category='Car')) }}"
+                               class="btn btn-sm btn-gold fw-semibold px-3">
+                                Book Car Service
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category 2: Two-Wheelers -->
+            <div class="col-lg-6">
+                <div class="card border-saas h-100 overflow-hidden" style="background-color: #151F30;">
+                    <div class="position-relative" style="height: 230px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/category_two_wheelers.jpg') }}" alt="Two-Wheeler Motorcycle and Scooter Workshop"
+                             class="w-100 h-100" style="object-fit: cover;">
+                        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(180deg, rgba(11,17,32,0.15) 0%, rgba(21,31,48,0.92) 100%);"></div>
+                        <div class="position-absolute bottom-0 start-0 p-3 d-flex align-items-center gap-2">
+                            <span class="badge bg-info text-dark fw-bold px-3 py-2">
+                                <i class="bi bi-bicycle me-1"></i> TWO-WHEELERS
+                            </span>
+                            <span class="badge bg-dark bg-opacity-75 text-white border border-saas">Motorcycles &amp; Scooters</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4 d-flex flex-column">
+                        <h4 class="fw-bold text-white mb-2">Motorcycles &amp; Daily Scooters</h4>
+                        <p class="text-secondary-subtle small mb-3">
+                            Dedicated local mechanics for Hero Splendor, Passion, Honda Shine, Unicorn, Bajaj Pulsar, Discover, TVS Apache, Royal Enfield Classic 350, Yamaha FZ, plus scooters like Honda Activa, TVS Jupiter, Scooty Pep+, Suzuki Access &amp; Hero Pleasure.
+                        </p>
+                        <div class="d-flex flex-wrap gap-1 mb-4">
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">Hero</span>
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">Honda</span>
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">Bajaj</span>
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">TVS</span>
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">Royal Enfield</span>
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">Yamaha</span>
+                            <span class="badge bg-dark-surface text-secondary-subtle border border-saas">Suzuki</span>
+                        </div>
+                        <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top border-saas">
+                            <a href="{{ url_for('main.services', vehicle_type='Two-Wheeler') }}" class="text-info text-decoration-none small fw-semibold">
+                                View 9 Two-Wheeler Services &rarr;
+                            </a>
+                            <a href="{{ url_for('customer.new_booking', category='Two-Wheeler') if session.get('user_role') == 'customer' else url_for('auth.login', next=url_for('customer.new_booking', category='Two-Wheeler')) }}"
+                               class="btn btn-sm btn-outline-gold fw-semibold px-3">
+                                Book Two-Wheeler Service
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================================================
+     2. SERVICE DISCOVERY SECTION ("Everything Your Vehicle Needs")
+     ============================================================================= -->
+<section id="services-section" class="py-5 bg-saas-secondary text-white border-bottom border-saas">
+    <div class="container-fluid px-lg-5 py-lg-3">
+        <div class="text-center mb-4 max-w-2xl mx-auto">
+            <div class="hero-badge mb-2">COMPREHENSIVE VEHICLE CARE</div>
+            <h2 class="display-6 fw-bold text-white mb-2">Everything Your Vehicle Needs</h2>
+            <p class="text-secondary-subtle fs-6">
+                Transparent catalog pricing, experienced local mechanics, and genuine parts across Cars &amp; Two-Wheelers.
+            </p>
+            <!-- Toggle Pills: Car Services vs Two-Wheeler Services -->
+            <ul class="nav nav-pills justify-content-center gap-2 mt-3" id="homeServiceTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="btn btn-gold btn-sm px-4 fw-semibold active" id="tab-car-svc" data-bs-toggle="pill" data-bs-target="#pane-car-svc" type="button" role="tab">
+                        <i class="bi bi-car-front-fill me-1"></i> Car Services
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="btn btn-dark-surface btn-sm px-4 fw-semibold" id="tab-tw-svc" data-bs-toggle="pill" data-bs-target="#pane-tw-svc" type="button" role="tab">
+                        <i class="bi bi-bicycle me-1"></i> Two-Wheeler Services
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="tab-content" id="homeServiceTabsContent">
+            <!-- Car Services Grid -->
+            <div class="tab-pane fade show active" id="pane-car-svc" role="tabpanel">
+                <div class="row g-4">
+                    {% for svc in vehicle_catalog.services['Car'] %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="service-card-saas">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="service-icon-box bg-warning bg-opacity-10 text-accent">
+                                    <i class="bi bi-{{ svc.icon }}"></i>
+                                </div>
+                                <span class="badge bg-saas-elevated text-accent border border-saas">Car Service</span>
+                            </div>
+                            <h5 class="fw-bold text-white mb-2">{{ svc.name }}</h5>
+                            <p class="text-secondary-subtle small mb-4 flex-grow-1">{{ svc.description }}</p>
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top border-saas">
+                                <div>
+                                    <small class="text-secondary-subtle d-block" style="font-size: 0.75rem;">STARTING AT</small>
+                                    <span class="fw-bold text-white fs-5">₹{{ "%.2f"|format(svc.price) }}</span>
+                                </div>
+                                {% if session.get('user_role') == 'customer' %}
+                                    <a href="{{ url_for('customer.new_booking', category='Car') }}" class="btn btn-sm btn-gold">Book Service</a>
+                                {% else %}
+                                    <a href="{{ url_for('auth.login', next=url_for('customer.new_booking', category='Car')) }}" class="btn btn-sm btn-outline-gold">Book Service</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Two-Wheeler Services Grid -->
+            <div class="tab-pane fade" id="pane-tw-svc" role="tabpanel">
+                <div class="row g-4">
+                    {% for svc in vehicle_catalog.services['Two-Wheeler'] %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="service-card-saas">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="service-icon-box bg-info bg-opacity-10 text-info">
+                                    <i class="bi bi-{{ svc.icon }}"></i>
+                                </div>
+                                <span class="badge bg-saas-elevated text-info border border-saas">Two-Wheeler</span>
+                            </div>
+                            <h5 class="fw-bold text-white mb-2">{{ svc.name }}</h5>
+                            <p class="text-secondary-subtle small mb-4 flex-grow-1">{{ svc.description }}</p>
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top border-saas">
+                                <div>
+                                    <small class="text-secondary-subtle d-block" style="font-size: 0.75rem;">STARTING AT</small>
+                                    <span class="fw-bold text-white fs-5">₹{{ "%.2f"|format(svc.price) }}</span>
+                                </div>
+                                {% if session.get('user_role') == 'customer' %}
+                                    <a href="{{ url_for('customer.new_booking', category='Two-Wheeler') }}" class="btn btn-sm btn-gold">Book Service</a>
+                                {% else %}
+                                    <a href="{{ url_for('auth.login', next=url_for('customer.new_booking', category='Two-Wheeler')) }}" class="btn btn-sm btn-outline-gold">Book Service</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const carTabBtn = document.getElementById("tab-car-svc");
+    const twTabBtn = document.getElementById("tab-tw-svc");
+    if (carTabBtn && twTabBtn) {
+        [carTabBtn, twTabBtn].forEach(btn => {
+            btn.addEventListener("shown.bs.tab", function () {
+                carTabBtn.classList.toggle("btn-gold", btn === carTabBtn);
+                carTabBtn.classList.toggle("btn-dark-surface", btn !== carTabBtn);
+                twTabBtn.classList.toggle("btn-gold", btn === twTabBtn);
+                twTabBtn.classList.toggle("btn-dark-surface", btn !== twTabBtn);
+            });
+        });
+    }
+});
+</script>
+
+<!-- =============================================================================
+     4. PLATFORM ARCHITECTURE & HOW IT WORKS SECTION (#about-section)
+     ============================================================================= -->
+<section id="about-section" class="py-5 bg-saas-secondary text-white border-bottom border-saas">
+    <div class="container-fluid px-lg-5 py-lg-3">
+        <div class="text-center mb-5 max-w-2xl mx-auto">
+            <div class="hero-badge mb-2">STREAMLINED WORKFLOW</div>
+            <h2 class="display-6 fw-bold text-white mb-2">How AutoAssist Works</h2>
+            <p class="text-secondary-subtle fs-6">
+                End-to-end vehicle service lifecycle from initial booking to digital delivery.
+            </p>
+        </div>
+
+        <div class="row g-4 text-center">
+            <!-- Step 1 -->
+            <div class="col-md-4">
+                <div class="stat-tile-dark h-100 p-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-warning bg-opacity-10 text-accent p-3 mb-3" style="width: 58px; height: 58px;">
+                        <span class="fs-4 fw-bold">1</span>
+                    </div>
+                    <h5 class="fw-bold text-white mb-2">Book Your Appointment</h5>
+                    <p class="text-secondary-subtle small mb-0 lh-base">
+                        Select a vehicle from your private garage, browse service packages with transparent pricing, and choose your preferred date and time slot.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="col-md-4">
+                <div class="stat-tile-dark h-100 p-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-info bg-opacity-10 text-info p-3 mb-3" style="width: 58px; height: 58px;">
+                        <span class="fs-4 fw-bold">2</span>
+                    </div>
+                    <h5 class="fw-bold text-white mb-2">Certified Mechanics At Work</h5>
+                    <p class="text-secondary-subtle small mb-0 lh-base">
+                        Your workshop assigns a certified lead mechanic. Follow step-by-step repair milestones from inspection to testing with full status visibility.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="col-md-4">
+                <div class="stat-tile-dark h-100 p-4">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 text-success p-3 mb-3" style="width: 58px; height: 58px;">
+                        <span class="fs-4 fw-bold">3</span>
+                    </div>
+                    <h5 class="fw-bold text-white mb-2">Digital Invoice &amp; Delivery</h5>
+                    <p class="text-secondary-subtle small mb-0 lh-base">
+                        Receive a system-calculated itemized digital invoice. Pay seamlessly via UPI, Card, Cash, or Bank Transfer, and leave verified workshop ratings.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =============================================================================
+     5. VERIFIED CUSTOMER FEEDBACK SHOWCASE
+     ============================================================================= -->
+{% if recent_feedback %}
+<section class="py-5 bg-saas-primary text-white border-bottom border-saas">
+    <div class="container-fluid px-lg-5 py-lg-3">
+        <div class="text-center mb-5">
+            <div class="hero-badge mb-2">VERIFIED REVIEWS</div>
+            <h2 class="h3 fw-bold text-white mb-1">What Vehicle Owners Say</h2>
+            <p class="text-secondary-subtle small">Real ratings submitted upon completed service orders.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for fb in recent_feedback %}
+                <div class="col-md-4">
+                    <div class="stat-tile-dark h-100 p-4 d-flex flex-column">
+                        <div class="text-accent mb-2">
+                            {% for i in range(fb.rating) %}
+                                <i class="bi bi-star-fill"></i>
+                            {% endfor %}
+                            {% for i in range(5 - fb.rating) %}
+                                <i class="bi bi-star text-secondary"></i>
+                            {% endfor %}
+                        </div>
+                        <p class="fst-italic text-secondary-subtle small mb-3 flex-grow-1">"{{ fb.comments }}"</p>
+                        <div class="d-flex align-items-center justify-content-between pt-3 border-top border-saas small">
+                            <span class="fw-bold text-white">{{ fb.customer_name }}</span>
+                            <span class="text-accent">{{ fb.workshop_name }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- =============================================================================
+     6. CALL TO ACTION SECTION
+     ============================================================================= -->
+<section class="py-5 bg-saas-secondary text-white text-center">
+    <div class="container py-4">
+        <div class="hero-badge mb-3">GET STARTED TODAY</div>
+        <h2 class="display-6 fw-bold mb-3 text-white">Experience Smarter Vehicle Care</h2>
+        <p class="lead text-secondary-subtle mb-4 max-w-2xl mx-auto fs-6">
+            Join thousands of satisfied vehicle owners and verified workshops across the AutoAssist network.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('customer.dashboard') if session.get('user_role') == 'customer' else (url_for('mechanic.dashboard') if session.get('user_role') == 'mechanic' else url_for('admin.dashboard')) }}" class="btn btn-gold btn-lg px-4 shadow-sm">
+                    Open Your Portal &rarr;
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-gold btn-lg px-4 shadow-sm">
+                    Create Free Account
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-dark-surface btn-lg px-4">
+                    Sign In to Account
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

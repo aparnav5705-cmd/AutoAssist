@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Table: {{ table_name }} – Database Management – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-lg-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}" class="text-decoration-none">Admin Portal</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.database_management') }}" class="text-decoration-none">Database Management</a></li>
+            <li class="breadcrumb-item active font-monospace" aria-current="page">{{ table_name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Header & Table Schema Metadata Banner -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                        <h2 class="h3 fw-bold mb-0 font-monospace text-primary">
+                            <i class="bi bi-table me-2"></i>{{ table_name }}
+                        </h2>
+                        <span class="badge bg-light text-dark border font-monospace fs-6">
+                            {{ pagination.total_records }} Records
+                        </span>
+                        <span class="badge bg-secondary-subtle text-secondary font-monospace">
+                            {{ schema.columns_count }} Columns
+                        </span>
+                    </div>
+
+                    <!-- Primary & Foreign Keys Meta -->
+                    <div class="d-flex flex-wrap gap-3 small">
+                        <div>
+                            <span class="text-muted fw-bold"><i class="bi bi-key-fill text-warning me-1"></i>Primary Key:</span>
+                            {% if schema.primary_keys %}
+                                {% for pk in schema.primary_keys %}
+                                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace">{{ pk }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted fst-italic">None</span>
+                            {% endif %}
+                        </div>
+
+                        {% if schema.foreign_keys %}
+                        <div>
+                            <span class="text-muted fw-bold"><i class="bi bi-diagram-3 text-info me-1"></i>Foreign Keys:</span>
+                            {% for fk in schema.foreign_keys %}
+                                <span class="badge bg-light text-secondary border font-monospace" title="On Delete: {{ fk.on_delete }}">
+                                    {{ fk.column }} &rarr; {{ fk.target_table }}({{ fk.target_column }})
+                                </span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('admin.database_management') }}" class="btn btn-outline-secondary btn-sm fw-medium">
+                        <i class="bi bi-arrow-left me-1"></i> All Tables
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-3">
+            <form method="GET" action="{{ url_for('admin.view_table_records', table_name=table_name) }}" class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" name="q" placeholder="Search across textual attributes..." value="{{ search_query }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-white">Sort By:</span>
+                        <select class="form-select" name="sort_by">
+                            {% for col in schema.columns %}
+                            <option value="{{ col.name }}" {% if sort_by == col.name %}selected{% endif %}>
+                                {{ col.name }} ({{ col.type }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select form-select-sm" name="sort_dir">
+                        <option value="ASC" {% if sort_dir == 'ASC' %}selected{% endif %}>Ascending (&uarr;)</option>
+                        <option value="DESC" {% if sort_dir == 'DESC' %}selected{% endif %}>Descending (&darr;)</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm flex-grow-1 fw-medium">
+                        Apply
+                    </button>
+                    <a href="{{ url_for('admin.view_table_records', table_name=table_name) }}" class="btn btn-outline-secondary btn-sm" title="Reset">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Records Table -->
+    {% if records %}
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="table-responsive" style="max-height: 650px;">
+            <table class="table table-hover table-striped align-middle mb-0 font-monospace small">
+                <thead class="table-dark sticky-top">
+                    <tr>
+                        <th class="ps-3 text-center" style="width: 50px;">#</th>
+                        {% for col in schema.columns %}
+                        <th>
+                            <span class="d-flex align-items-center gap-1">
+                                {% if col.is_pk %}<i class="bi bi-key-fill text-warning"></i>{% endif %}
+                                {{ col.name }}
+                                <small class="text-white-50">({{ col.type }})</small>
+                            </span>
+                        </th>
+                        {% endfor %}
+                        <th class="text-end pe-3" style="width: 80px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in records %}
+                    <tr>
+                        <td class="ps-3 text-center text-muted">{{ loop.index + (pagination.page - 1) * pagination.per_page }}</td>
+                        {% for col in schema.columns %}
+                        <td>
+                            {% set val = row[col.name] %}
+                            {% if val is none %}
+                                <span class="badge bg-secondary-subtle text-secondary fst-italic">NULL</span>
+                            {% elif val == '' %}
+                                <span class="text-muted fst-italic">&lt;empty&gt;</span>
+                            {% else %}
+                                <span class="text-truncate d-inline-block" style="max-width: 200px;" title="{{ val }}">
+                                    {{ val }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                        <td class="text-end pe-3">
+                            <button type="button" class="btn btn-outline-info btn-sm py-0 px-2" data-bs-toggle="modal" data-bs-target="#recordModal{{ loop.index }}" title="Inspect full row data">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- Record Detail Modal -->
+                    <div class="modal fade" id="recordModal{{ loop.index }}" tabindex="-1" aria-labelledby="modalLabel{{ loop.index }}" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                            <div class="modal-content">
+                                <div class="modal-header bg-dark text-white">
+                                    <h5 class="modal-title font-monospace" id="modalLabel{{ loop.index }}">
+                                        <i class="bi bi-card-heading me-2"></i>{{ table_name }} &bull; Row Inspector
+                                    </h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-striped mb-0 font-monospace small">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th style="width: 30%;">Column</th>
+                                                    <th style="width: 20%;">Type</th>
+                                                    <th style="width: 50%;">Value</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for col in schema.columns %}
+                                                <tr>
+                                                    <td class="fw-bold">
+                                                        {% if col.is_pk %}<i class="bi bi-key-fill text-warning me-1"></i>{% endif %}
+                                                        {{ col.name }}
+                                                    </td>
+                                                    <td class="text-muted">{{ col.type }}</td>
+                                                    <td class="text-break">
+                                                        {% set v = row[col.name] %}
+                                                        {% if v is none %}
+                                                            <span class="badge bg-secondary-subtle text-secondary fst-italic">NULL</span>
+                                                        {% else %}
+                                                            {{ v }}
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="modal-footer bg-light">
+                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center flex-wrap gap-2 p-3">
+            <div class="text-muted small">
+                Showing <strong>{{ records|length }}</strong> of <strong>{{ pagination.total_records }}</strong> records (Page {{ pagination.page }} of {{ pagination.total_pages }})
+            </div>
+
+            {% if pagination.total_pages > 1 %}
+            <nav aria-label="Table records navigation">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('admin.view_table_records', table_name=table_name, page=pagination.prev_page, q=search_query, sort_by=sort_by, sort_dir=sort_dir) }}">
+                            &laquo; Prev
+                        </a>
+                    </li>
+
+                    {% for p in range(1, pagination.total_pages + 1) %}
+                        {% if p == pagination.page %}
+                            <li class="page-item active" aria-current="page">
+                                <span class="page-link">{{ p }}</span>
+                            </li>
+                        {% elif p <= 3 or p >= pagination.total_pages - 2 or (p >= pagination.page - 1 and p <= pagination.page + 1) %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.view_table_records', table_name=table_name, page=p, q=search_query, sort_by=sort_by, sort_dir=sort_dir) }}">
+                                    {{ p }}
+                                </a>
+                            </li>
+                        {% elif p == 4 or p == pagination.total_pages - 3 %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for('admin.view_table_records', table_name=table_name, page=pagination.next_page, q=search_query, sort_by=sort_by, sort_dir=sort_dir) }}">
+                            Next &raquo;
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm border-0 py-5 text-center">
+        <div class="card-body">
+            <i class="bi bi-inbox display-4 text-muted mb-3 d-block"></i>
+            <h5 class="fw-bold">No Records Found</h5>
+            <p class="text-muted">{% if search_query %}No records in '{{ table_name }}' match search query "{{ search_query }}".{% else %}Table '{{ table_name }}' currently has zero rows.{% endif %}</p>
+            {% if search_query %}
+            <a href="{{ url_for('admin.view_table_records', table_name=table_name) }}" class="btn btn-outline-secondary btn-sm">
+                Clear Search
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

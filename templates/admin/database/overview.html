@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Database Management – Admin Portal – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}" class="text-decoration-none">Admin Portal</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Database Management</li>
+        </ol>
+    </nav>
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h1 class="h3 fw-bold mb-0">
+                    <i class="bi bi-database-fill text-primary me-2"></i>Database Management
+                </h1>
+                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                    <i class="bi bi-shield-lock-fill me-1"></i>Admin Protected
+                </span>
+                <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill">
+                    <i class="bi bi-link-45deg me-1"></i>PRAGMA foreign_keys = ON
+                </span>
+            </div>
+            <p class="text-muted mb-0">Inspect relational database schemas, inspect table structures, primary/foreign keys, and browse paginated table records.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-dark text-white px-3 py-2 fs-6">
+                <strong>{{ total_tables }}</strong> Tables &bull; <strong>{{ total_records }}</strong> Total Records
+            </span>
+        </div>
+    </div>
+
+    <!-- Security & Architecture Information Banner -->
+    <div class="alert alert-info shadow-sm border-0 d-flex align-items-center gap-3 mb-4">
+        <i class="bi bi-info-circle-fill fs-3 text-info flex-shrink-0"></i>
+        <div class="small">
+            <strong>Relational SQLite Architecture:</strong> All tables are strictly schema-enforced with parameterized queries and foreign key constraints. Raw SQL execution from the browser is completely disabled to guarantee zero arbitrary SQL injection risks.
+        </div>
+    </div>
+
+    <!-- Tables Grid / List -->
+    <div class="row g-4">
+        {% for tbl in tables %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0 h-100 table-schema-card">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-table text-primary fs-5"></i>
+                        <h6 class="fw-bold mb-0 font-monospace text-dark">{{ tbl.name }}</h6>
+                    </div>
+                    <span class="badge bg-light text-dark border font-monospace">
+                        {{ tbl.record_count }} records
+                    </span>
+                </div>
+                <div class="card-body">
+                    <!-- Primary Keys -->
+                    <div class="mb-2">
+                        <small class="text-muted fw-bold d-block mb-1">
+                            <i class="bi bi-key-fill text-warning me-1"></i>Primary Keys:
+                        </small>
+                        {% if tbl.primary_keys %}
+                            {% for pk in tbl.primary_keys %}
+                                <span class="badge bg-warning-subtle text-dark border border-warning-subtle font-monospace me-1">
+                                    {{ pk }}
+                                </span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted small fst-italic">None</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Foreign Keys -->
+                    <div class="mb-3">
+                        <small class="text-muted fw-bold d-block mb-1">
+                            <i class="bi bi-diagram-3 text-info me-1"></i>Foreign Keys:
+                        </small>
+                        {% if tbl.foreign_keys %}
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for fk in tbl.foreign_keys %}
+                                    <span class="badge bg-secondary-subtle text-secondary font-monospace" style="font-size: 0.7rem;" title="{{ fk.column }} -> {{ fk.target_table }}({{ fk.target_column }}) [ON DELETE {{ fk.on_delete }}]">
+                                        {{ fk.column }} &rarr; {{ fk.target_table }}({{ fk.target_column }})
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <span class="text-muted small fst-italic">No outgoing foreign keys</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Columns Preview -->
+                    <div>
+                        <small class="text-muted fw-bold d-block mb-1">
+                            <i class="bi bi-columns me-1"></i>Columns ({{ tbl.columns_count }}):
+                        </small>
+                        <div class="bg-light p-2 rounded small font-monospace text-muted" style="max-height: 100px; overflow-y: auto;">
+                            {% for col in tbl.columns %}
+                                <span class="badge bg-white text-dark border me-1 mb-1">
+                                    {{ col.name }} <small class="text-secondary">({{ col.type }})</small>
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top p-3 text-end">
+                    <a href="{{ url_for('admin.view_table_records', table_name=tbl.name) }}" class="btn btn-outline-primary btn-sm fw-medium w-100">
+                        <i class="bi bi-eye-fill me-1"></i> Browse Records ({{ tbl.record_count }})
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

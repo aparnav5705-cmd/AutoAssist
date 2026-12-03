@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Orders – AutoAssist Workshop{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="h3 fw-bold mb-1">
+                <i class="bi bi-box-seam text-info me-2"></i>Accessory & Tyre Customer Orders
+            </h2>
+            <p class="text-muted small mb-0">
+                Track customer orders, manage shipments, verify delivery addresses, and update fulfillment status.
+            </p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <a href="{{ url_for('workshop.tyres_list') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-disc me-1"></i> Tyres Catalog
+            </a>
+            <a href="{{ url_for('workshop.accessories_list') }}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-bag-check me-1"></i> Accessories Catalog
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="card shadow-sm border-0 mb-4 bg-light">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('workshop.orders_list') }}" class="row g-2 align-items-center">
+                <div class="col-md-6">
+                    <input type="text" name="q" class="form-control form-control-sm" placeholder="Search order #, customer name, shipping address..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-4">
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">All Fulfillment Statuses</option>
+                        {% for st in allowed_statuses %}
+                            <option value="{{ st }}" {% if current_status == st %}selected{% endif %}>{{ st|capitalize }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-info btn-sm text-white w-100">
+                        <i class="bi bi-search me-1"></i> Filter
+                    </button>
+                    <a href="{{ url_for('workshop.orders_list') }}" class="btn btn-outline-secondary btn-sm" title="Reset">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Order Number</th>
+                        <th>Customer</th>
+                        <th>Items Count</th>
+                        <th>Shipping Address</th>
+                        <th>Order Date</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if orders %}
+                        {% for ord in orders %}
+                            <tr>
+                                <td>
+                                    <span class="fw-bold font-monospace text-primary">#{{ ord.order_number }}</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ ord.customer_name }}</div>
+                                    <small class="text-muted">{{ ord.customer_phone or ord.customer_email }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">{{ ord.total_units }} items ({{ ord.total_items }} SKUs)</span>
+                                </td>
+                                <td>
+                                    <small class="text-muted text-truncate d-inline-block" style="max-width: 220px;" title="{{ ord.shipping_address }}">
+                                        {{ ord.shipping_address }}
+                                    </small>
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ ord.created_at[:16] }}</small>
+                                </td>
+                                <td class="fw-bold text-success">
+                                    ₹{{ "%.2f"|format(ord.total_amount) }}
+                                </td>
+                                <td>
+                                    {% if ord.order_status == 'placed' %}
+                                        <span class="badge bg-primary">Placed</span>
+                                    {% elif ord.order_status == 'processing' %}
+                                        <span class="badge bg-warning text-dark">Processing</span>
+                                    {% elif ord.order_status == 'shipped' %}
+                                        <span class="badge bg-info text-dark">Shipped</span>
+                                    {% elif ord.order_status == 'delivered' %}
+                                        <span class="badge bg-success">Delivered</span>
+                                    {% elif ord.order_status == 'cancelled' %}
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('workshop.order_details', order_id=ord.id) }}" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye me-1"></i> View Order
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                                No customer orders found matching your search.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

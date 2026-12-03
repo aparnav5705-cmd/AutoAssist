@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Console – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="py-4" style="background-color: #0B1120; min-height: calc(100vh - 140px);">
+    <div class="container-fluid px-lg-4">
+
+        <!-- Header -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-warning bg-opacity-10 text-accent border border-warning border-opacity-25 px-2 py-1">
+                        <i class="bi bi-shield-lock-fill me-1"></i> ADMIN GOVERNANCE
+                    </span>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">
+                        <i class="bi bi-database-check me-1"></i> SQLite Database
+                    </span>
+                </div>
+                <h2 class="text-white fw-bold mb-1">System Control Dashboard</h2>
+                <p class="text-secondary-subtle small mb-0">Logged in as: <strong class="text-accent">{{ admin_user.full_name or admin_user.name }}</strong> ({{ admin_user.email }})</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('admin.bookings_list') }}" class="btn btn-gold btn-sm shadow-sm">
+                    <i class="bi bi-calendar2-check me-1"></i> Manage Bookings
+                </a>
+                <a href="{{ url_for('admin.invoices_list') }}" class="btn btn-dark-surface btn-sm">
+                    <i class="bi bi-receipt me-1"></i> Invoices
+                </a>
+                <a href="{{ url_for('admin.payments_list') }}" class="btn btn-dark-surface btn-sm">
+                    <i class="bi bi-cash-stack me-1"></i> Payments
+                </a>
+                <a href="{{ url_for('admin.orders_list') }}" class="btn btn-dark-surface btn-sm">
+                    <i class="bi bi-bag-check me-1"></i> Orders
+                </a>
+                <a href="{{ url_for('admin.mechanics_list') }}" class="btn btn-dark-surface btn-sm">
+                    <i class="bi bi-people me-1"></i> Mechanics
+                </a>
+                <a href="{{ url_for('admin.services_list') }}" class="btn btn-dark-surface btn-sm">
+                    <i class="bi bi-wrench me-1"></i> Services Catalog
+                </a>
+                <a href="{{ url_for('admin.customers_list') }}" class="btn btn-dark-surface btn-sm">
+                    <i class="bi bi-person-lines-fill me-1"></i> Customers
+                </a>
+            </div>
+        </div>
+
+        <!-- 6 Required Database Statistics KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card h-100 border-saas p-3" style="background-color: #151F30;">
+                    <div class="text-secondary-subtle small fw-semibold text-uppercase">Customers</div>
+                    <div class="fs-3 fw-bold text-white mt-1">{{ total_customers }}</div>
+                    <div class="small text-info mt-1"><i class="bi bi-person-check me-1"></i>Registered</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card h-100 border-saas p-3" style="background-color: #151F30;">
+                    <div class="text-secondary-subtle small fw-semibold text-uppercase">Mechanics</div>
+                    <div class="fs-3 fw-bold text-accent mt-1">{{ total_mechanics }}</div>
+                    <div class="small text-warning mt-1"><i class="bi bi-tools me-1"></i>Technicians</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card h-100 border-saas p-3" style="background-color: #151F30;">
+                    <div class="text-secondary-subtle small fw-semibold text-uppercase">Vehicles</div>
+                    <div class="fs-3 fw-bold text-white mt-1">{{ total_vehicles }}</div>
+                    <div class="small text-secondary-subtle mt-1"><i class="bi bi-car-front me-1"></i>In Garage</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card h-100 border-saas p-3" style="background-color: #151F30;">
+                    <div class="text-secondary-subtle small fw-semibold text-uppercase">Total Bookings</div>
+                    <div class="fs-3 fw-bold text-white mt-1">{{ total_bookings }}</div>
+                    <div class="small text-primary mt-1"><i class="bi bi-journal-text me-1"></i>All Requests</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card h-100 border-saas p-3" style="background-color: #151F30;">
+                    <div class="text-secondary-subtle small fw-semibold text-uppercase">Pending</div>
+                    <div class="fs-3 fw-bold text-warning mt-1">{{ pending_bookings }}</div>
+                    <div class="small text-warning mt-1"><i class="bi bi-hourglass-split me-1"></i>Needs Approval</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-2">
+                <div class="card h-100 border-saas p-3" style="background-color: #151F30;">
+                    <div class="text-secondary-subtle small fw-semibold text-uppercase">Completed</div>
+                    <div class="fs-3 fw-bold text-success mt-1">{{ completed_services }}</div>
+                    <div class="small text-success mt-1"><i class="bi bi-check-circle-fill me-1"></i>History Saved</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings Table -->
+        <div class="card border-saas" style="background-color: #151F30;">
+            <div class="card-header border-saas py-3 d-flex justify-content-between align-items-center" style="background-color: rgba(21, 31, 48, 0.8);">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-clock-history text-accent fs-5"></i>
+                    <h5 class="card-title text-white mb-0 fw-bold">Recent Service Bookings</h5>
+                </div>
+                <a href="{{ url_for('admin.bookings_list') }}" class="btn btn-sm btn-dark-surface">
+                    View All Bookings &rarr;
+                </a>
+            </div>
+
+            <div class="card-body p-0">
+                {% if recent_bookings %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0 align-middle" style="background-color: #151F30;">
+                        <thead>
+                            <tr class="text-secondary-subtle small text-uppercase border-bottom border-saas" style="background-color: #0E1726;">
+                                <th class="ps-4 py-3">ID</th>
+                                <th>Customer</th>
+                                <th>Vehicle</th>
+                                <th>Service</th>
+                                <th>Booking Date</th>
+                                <th>Mechanic</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in recent_bookings %}
+                            <tr class="border-bottom border-saas">
+                                <td class="ps-4 fw-bold text-accent">#{{ b.id }}</td>
+                                <td class="text-white fw-semibold">{{ b.customer.full_name if b.customer else 'N/A' }}</td>
+                                <td class="text-secondary-subtle">{{ b.vehicle.make }} {{ b.vehicle.model }}</td>
+                                <td class="text-white">{{ b.service.service_name if b.service else 'Service Package' }}</td>
+                                <td class="text-secondary-subtle small">{{ b.booking_date }}</td>
+                                <td>
+                                    {% if b.mechanic %}
+                                        <span class="badge bg-dark-surface text-accent border border-saas">
+                                            <i class="bi bi-person-gear me-1"></i>{{ b.mechanic.full_name }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-secondary-subtle small">Unassigned</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if b.status == 'Pending' %}
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    {% elif b.status in ('Approved', 'Assigned') %}
+                                        <span class="badge bg-info text-dark">{{ b.status }}</span>
+                                    {% elif b.status == 'In Progress' %}
+                                        <span class="badge bg-primary">In Progress</span>
+                                    {% elif b.status == 'Completed' %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ b.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="{{ url_for('admin.bookings_list') }}" class="btn btn-sm btn-outline-warning">
+                                        Manage
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-secondary-subtle">
+                    No bookings found in database.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

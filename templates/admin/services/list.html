@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Catalog Services – Admin Portal – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}" class="text-decoration-none">Admin Portal</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Services</li>
+        </ol>
+    </nav>
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-wrench-adjustable-circle text-primary me-2"></i>Platform Services Catalog</h1>
+            <p class="text-muted mb-0">Browse all automotive service packages, pricing, durations, and category mappings across workshops.</p>
+        </div>
+        <span class="badge bg-light text-dark border px-3 py-2 fs-6">
+            Total Packages: <strong>{{ services|length }}</strong>
+        </span>
+    </div>
+
+    <!-- Filters Card -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-3">
+            <form method="GET" action="{{ url_for('admin.services_list') }}" class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <input type="text" class="form-control form-control-sm" name="q" placeholder="Search service name, description..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select form-select-sm" name="workshop_id">
+                        <option value="">All Workshops</option>
+                        {% for w in workshops %}
+                        <option value="{{ w.id }}" {% if selected_workshop_id == w.id %}selected{% endif %}>{{ w.name }} ({{ w.city }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select form-select-sm" name="category_id">
+                        <option value="">All Categories</option>
+                        {% for c in categories %}
+                        <option value="{{ c.id }}" {% if selected_category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+                    <a href="{{ url_for('admin.services_list') }}" class="btn btn-outline-secondary btn-sm" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Services Table -->
+    {% if services %}
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Service Name</th>
+                        <th>Category</th>
+                        <th>Workshop</th>
+                        <th>Est. Duration</th>
+                        <th>Price</th>
+                        <th class="text-end pe-3">Active State</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in services %}
+                    <tr>
+                        <td class="ps-3">
+                            <strong class="text-dark d-block">{{ s.name }}</strong>
+                            <small class="text-muted text-truncate d-inline-block" style="max-width: 300px;">{{ s.description or 'No description' }}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary-subtle text-secondary">{{ s.category_name or 'General' }}</span>
+                        </td>
+                        <td>
+                            <strong class="text-secondary d-block">{{ s.workshop_name }}</strong>
+                            <small class="text-muted">{{ s.workshop_city }}</small>
+                        </td>
+                        <td>
+                            <span class="text-muted small"><i class="bi bi-clock me-1"></i>{{ s.estimated_duration or s.estimated_duration_minutes or 45 }} mins</span>
+                        </td>
+                        <td class="fw-bold text-success">
+                            ₹{{ "%.2f"|format(s.price or s.base_price or 0.0) }}
+                        </td>
+                        <td class="text-end pe-3">
+                            <span class="badge bg-{% if s.active == 1 or s.is_active == 1 %}success-subtle text-success border border-success-subtle{% else %}secondary{% endif %}">
+                                {% if s.active == 1 or s.is_active == 1 %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm border-0 py-5 text-center">
+        <div class="card-body">
+            <i class="bi bi-wrench-adjustable display-4 text-muted mb-3 d-block"></i>
+            <h5 class="fw-bold">No Services Found</h5>
+            <p class="text-muted">No service catalog packages match your filter criteria.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

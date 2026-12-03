@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Notification Center – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Notifications</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h1 class="h3 fw-bold mb-0">
+                    <i class="bi bi-bell-fill text-warning me-2"></i>Notification Center
+                </h1>
+                {% if unread_count and unread_count > 0 %}
+                    <span class="badge bg-danger rounded-pill">{{ unread_count }} New</span>
+                {% else %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">All Caught Up</span>
+                {% endif %}
+            </div>
+            <p class="text-muted mb-0">Stay informed in real time about booking confirmations, technician assignments, service progress, and digital receipts.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            {% if unread_count and unread_count > 0 %}
+            <form method="POST" action="{{ url_for('customer.read_all_notifications') }}">
+                <button type="submit" class="btn btn-outline-primary btn-sm fw-medium shadow-sm">
+                    <i class="bi bi-check2-all me-1"></i>Mark All as Read
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="d-flex gap-2 mb-3">
+        <a href="{{ url_for('customer.notifications') }}" class="btn btn-sm {% if current_status != 'unread' %}btn-dark fw-bold{% else %}btn-outline-secondary{% endif %}">
+            All Notifications
+        </a>
+        <a href="{{ url_for('customer.notifications', status='unread') }}" class="btn btn-sm {% if current_status == 'unread' %}btn-dark fw-bold{% else %}btn-outline-secondary{% endif %}">
+            Unread Only
+            {% if unread_count and unread_count > 0 %}
+                <span class="badge bg-danger rounded-pill ms-1">{{ unread_count }}</span>
+            {% endif %}
+        </a>
+    </div>
+
+    {% if notifications %}
+    <div class="card shadow-sm border-0">
+        <div class="list-group list-group-flush">
+            {% for n in notifications %}
+            <div class="list-group-item p-3 d-flex justify-content-between align-items-center flex-wrap gap-2 {% if not n.is_read %}bg-light border-start border-4 border-primary{% endif %}">
+                <div class="d-flex gap-3 align-items-start">
+                    <div class="mt-1">
+                        {% if n.notification_type == 'booking' %}
+                            <span class="badge bg-primary-subtle text-primary p-2 fs-6 rounded-3"><i class="bi bi-calendar-check"></i></span>
+                        {% elif n.notification_type == 'alert' %}
+                            <span class="badge bg-danger-subtle text-danger p-2 fs-6 rounded-3"><i class="bi bi-exclamation-triangle"></i></span>
+                        {% elif n.notification_type == 'payment' %}
+                            <span class="badge bg-success-subtle text-success p-2 fs-6 rounded-3"><i class="bi bi-cash-stack"></i></span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary p-2 fs-6 rounded-3"><i class="bi bi-info-circle"></i></span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <h6 class="fw-bold mb-0 text-dark">{{ n.title }}</h6>
+                            {% if not n.is_read %}
+                                <span class="badge bg-primary" style="font-size: 0.65rem;">NEW</span>
+                            {% endif %}
+                        </div>
+                        <p class="mb-1 text-muted small">{{ n.message }}</p>
+                        <small class="text-secondary" style="font-size: 0.75rem;">
+                            <i class="bi bi-clock me-1"></i>{{ (n.created_at or '')[:16] }}
+                        </small>
+                    </div>
+                </div>
+                <div>
+                    {% if not n.is_read %}
+                    <form method="POST" action="{{ url_for('customer.read_notification', notification_id=n.id) }}">
+                        <button type="submit" class="btn btn-sm btn-outline-primary" title="Mark as read">
+                            <i class="bi bi-check2"></i> Mark Read
+                        </button>
+                    </form>
+                    {% else %}
+                    <span class="badge bg-light text-muted border">Read</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm border-0 py-5 text-center">
+        <div class="card-body">
+            <i class="bi bi-bell-slash display-4 text-muted mb-3 d-block"></i>
+            <h5 class="fw-bold">No Notifications Found</h5>
+            <p class="text-muted">{% if current_status == 'unread' %}You have zero unread notifications. Great job!{% else %}You are all caught up! Service order updates and alerts will appear here.{% endif %}</p>
+            <a href="{{ url_for('customer.dashboard') }}" class="btn btn-outline-primary btn-sm">
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

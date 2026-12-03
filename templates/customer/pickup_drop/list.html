@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Pickup & Drop Requests – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-truck me-2 text-primary"></i>Pickup & Drop Requests</h2>
+            <p class="text-muted mb-0">Track door-to-door vehicle pickup, servicing transit, and safe return delivery.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('customer.new_pickup_drop') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Request Pickup & Drop
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Filter Bar -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body py-2">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="text-muted small fw-bold me-2"><i class="bi bi-funnel me-1"></i>Filter Status:</span>
+                <a href="{{ url_for('customer.pickup_drop_list') }}" 
+                   class="btn btn-sm {% if not current_status %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                    All
+                </a>
+                {% for st in valid_statuses %}
+                <a href="{{ url_for('customer.pickup_drop_list', status=st) }}" 
+                   class="btn btn-sm {% if current_status == st %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    {{ st.replace('_', ' ').title() }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {% if not requests %}
+    <div class="card border-0 shadow-sm text-center py-5">
+        <div class="card-body">
+            <i class="bi bi-truck text-muted" style="font-size: 3.5rem;"></i>
+            <h4 class="mt-3 fw-bold">No Pickup & Drop Requests Found</h4>
+            <p class="text-muted mb-4">You have not scheduled any vehicle pickup or drop-off requests yet.</p>
+            <a href="{{ url_for('customer.new_pickup_drop') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Request Doorstep Service Now
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="row g-4">
+        {% for req in requests %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm h-100 position-relative">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge {{ req.progress.badge_class }} px-2 py-1">
+                            {{ req.progress.label }}
+                        </span>
+                        <span class="badge bg-light text-dark border">
+                            {{ req.request_type.title() }}
+                        </span>
+                    </div>
+
+                    <h5 class="card-title fw-bold mb-1">Request #{{ req.id }}</h5>
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-shop me-1"></i> {{ req.workshop_name }}
+                    </p>
+
+                    <div class="bg-light p-2 rounded mb-3 small">
+                        <div class="mb-1">
+                            <strong>Vehicle:</strong> 
+                            {% if req.brand %}
+                                {{ req.brand }} {{ req.vehicle_model }} ({{ req.registration_number }})
+                            {% else %}
+                                <span class="text-muted">Not specified</span>
+                            {% endif %}
+                        </div>
+                        <div class="mb-1 text-truncate" title="{{ req.pickup_address }}">
+                            <strong>Pickup:</strong> {{ req.pickup_address or 'N/A' }}
+                        </div>
+                        <div class="text-truncate" title="{{ req.drop_address }}">
+                            <strong>Drop:</strong> {{ req.drop_address or 'N/A' }}
+                        </div>
+                    </div>
+
+                    <!-- Progress bar -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between text-muted small mb-1">
+                            <span>Progress</span>
+                            <span>{{ req.progress.percentage }}%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ req.progress.percentage }}%;"></div>
+                        </div>
+                    </div>
+
+                    {% if req.driver_name %}
+                    <div class="small text-muted mb-3">
+                        <i class="bi bi-person-badge me-1"></i> Driver: <strong>{{ req.driver_name }}</strong>
+                        {% if req.driver_phone %}({{ req.driver_phone }}){% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <small class="text-muted">{{ req.created_at[:10] }}</small>
+                        <a href="{{ url_for('customer.pickup_drop_details', request_id=req.id) }}" class="btn btn-outline-primary btn-sm">
+                            View Tracking <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

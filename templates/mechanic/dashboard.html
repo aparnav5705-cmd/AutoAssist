@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Mechanic Dashboard – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="py-4" style="background-color: #0B1120; min-height: calc(100vh - 140px);">
+    <div class="container-fluid px-lg-4">
+        <!-- Header Banner -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-warning bg-opacity-10 text-accent border border-warning border-opacity-25 px-2 py-1">
+                        <i class="bi bi-person-workspace me-1"></i> TECHNICIAN CONSOLE
+                    </span>
+                </div>
+                <h2 class="text-white fw-bold mb-1">Welcome, {{ mechanic.name or user.name }}</h2>
+                <p class="text-secondary-subtle small mb-0">{{ mechanic.specialization or 'Certified Auto Mechanic' }}</p>
+            </div>
+            <div>
+                <a href="{{ url_for('mechanic.jobs') }}" class="btn btn-gold btn-sm shadow-sm">
+                    <i class="bi bi-tools me-1"></i> View All My Jobs
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="row g-3 mb-4">
+            <!-- Card 1: Active Jobs -->
+            <div class="col-12 col-md-4">
+                <div class="card h-100 border-saas p-3" style="background-color: #151F30;">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Active Jobs</div>
+                            <div class="fs-3 fw-bold text-accent mt-1">{{ active_count }}</div>
+                        </div>
+                        <div class="rounded-3 p-3 text-accent" style="background: rgba(245, 179, 1, 0.1);">
+                            <i class="bi bi-tools fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Pending Action -->
+            <div class="col-12 col-md-4">
+                <div class="card h-100 border-saas p-3" style="background-color: #151F30;">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Pending Start</div>
+                            <div class="fs-3 fw-bold text-warning mt-1">{{ pending_count }}</div>
+                        </div>
+                        <div class="rounded-3 p-3 text-warning" style="background: rgba(255, 193, 7, 0.1);">
+                            <i class="bi bi-hourglass-split fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Completed Jobs -->
+            <div class="col-12 col-md-4">
+                <div class="card h-100 border-saas p-3" style="background-color: #151F30;">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Completed Jobs</div>
+                            <div class="fs-3 fw-bold text-success mt-1">{{ completed_count }}</div>
+                        </div>
+                        <div class="rounded-3 p-3 text-success" style="background: rgba(25, 135, 84, 0.1);">
+                            <i class="bi bi-check-circle-fill fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MY ASSIGNED JOBS -->
+        <div class="card border-saas" style="background-color: #151F30;">
+            <div class="card-header border-saas py-3" style="background-color: rgba(21, 31, 48, 0.8);">
+                <h5 class="card-title text-white mb-0 fw-bold">
+                    <i class="bi bi-card-checklist text-accent me-2"></i>My Assigned Jobs
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                {% if assigned_jobs %}
+                    <div class="row g-3">
+                        {% for b in assigned_jobs %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card border-saas h-100 p-3" style="background-color: #0E1726;">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-bold text-accent">#{{ b.booking_number or ('BK-' ~ b.id) }}</span>
+                                    {% set st = (b.status or 'assigned').lower() %}
+                                    {% if st == 'assigned' %}
+                                        <span class="badge bg-primary">Assigned</span>
+                                    {% elif st in ('in_progress', 'in progress') %}
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-gear-wide-connected me-1"></i>In Progress</span>
+                                    {% elif st == 'completed' %}
+                                        <span class="badge bg-info text-dark">Completed — Review</span>
+                                    {% elif st in ('ready_for_pickup', 'ready_for_delivery') %}
+                                        <span class="badge bg-info text-dark">Ready for Pickup</span>
+                                    {% elif st == 'closed' %}
+                                        <span class="badge bg-success">Closed</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ b.status|title }}</span>
+                                    {% endif %}
+                                </div>
+                                <hr class="border-saas my-2">
+                                <ul class="list-unstyled small text-secondary-subtle mb-3 gap-1 d-flex flex-column">
+                                    <li><strong class="text-white">Customer:</strong> {{ b.customer.name if b.customer else 'Customer' }}</li>
+                                    <li><strong class="text-white">Vehicle:</strong> {{ b.vehicle.brand if b.vehicle else '' }} {{ b.vehicle.model if b.vehicle else '' }} ({{ b.vehicle.registration_number if b.vehicle else '' }})</li>
+                                    <li><strong class="text-white">Service:</strong> {{ b.service.name if b.service else 'Service Package' }}</li>
+                                    <li><strong class="text-white">Workshop:</strong> {{ b.workshop.name if b.workshop else 'Workshop' }}</li>
+                                    <li><strong class="text-white">Booking Date:</strong> {{ b.booking_date }} ({{ b.preferred_time_slot or 'Standard' }})</li>
+                                </ul>
+                                <div class="mt-auto">
+                                    <a href="{{ url_for('mechanic.job_details', booking_id=b.id) }}" class="btn btn-gold btn-sm w-100 shadow-sm">
+                                        <i class="bi bi-eye me-1"></i> View Job
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox text-secondary-subtle" style="font-size: 3rem;"></i>
+                        <h5 class="text-white mt-2">No Jobs Currently Assigned</h5>
+                        <p class="text-secondary-subtle small mb-0">You currently have no service jobs assigned to your queue.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

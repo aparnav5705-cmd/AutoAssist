@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Services – AutoAssist{% endblock %}
+
+{% block content %}
+<!-- Services Hero Banner -->
+<section class="bg-saas-primary text-white py-5 border-bottom border-saas position-relative overflow-hidden">
+    <div class="container py-3">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="hero-badge mb-2">
+                    <i class="bi bi-wrench-adjustable-circle"></i> MULTI-BRAND LOCAL WORKSHOP CATALOGUE
+                </div>
+                <h1 class="display-5 fw-bold text-white mb-2">
+                    Explore Car &amp; Two-Wheeler <span class="text-accent">Services</span>
+                </h1>
+                <p class="text-secondary-subtle fs-6 mb-0" style="max-width: 640px;">
+                    Transparent workshop pricing and reliable local servicing for older passenger cars, motorcycles, and scooters.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                {% if session.get('user_role') == 'customer' %}
+                    <a href="{{ url_for('customer.new_booking', category=selected_vehicle_type or '') }}" class="btn btn-gold btn-hero shadow-sm">
+                        <i class="bi bi-calendar-plus me-1"></i> Book an Appointment
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.login', next=url_for('customer.new_booking', category=selected_vehicle_type or '')) }}" class="btn btn-gold btn-hero shadow-sm">
+                        <i class="bi bi-calendar-plus me-1"></i> Book an Appointment
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Category Tabs & Search Bar -->
+<section class="py-4 bg-saas-secondary border-bottom border-saas">
+    <div class="container">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a href="{{ url_for('main.services', q=search_query or '') }}"
+               class="btn btn-sm {{ 'btn-gold fw-semibold' if not selected_vehicle_type else 'btn-dark-surface' }}">
+                All Vehicles
+            </a>
+            <a href="{{ url_for('main.services', vehicle_type='Car', q=search_query or '') }}"
+               class="btn btn-sm {{ 'btn-gold fw-semibold' if selected_vehicle_type == 'Car' else 'btn-dark-surface' }}">
+                <i class="bi bi-car-front-fill me-1"></i> Cars
+            </a>
+            <a href="{{ url_for('main.services', vehicle_type='Two-Wheeler', q=search_query or '') }}"
+               class="btn btn-sm {{ 'btn-gold fw-semibold' if selected_vehicle_type == 'Two-Wheeler' else 'btn-dark-surface' }}">
+                <i class="bi bi-bicycle me-1"></i> Two-Wheelers
+            </a>
+        </div>
+
+        <form method="GET" action="{{ url_for('main.services') }}" class="row g-3 align-items-center">
+            {% if selected_vehicle_type %}
+            <input type="hidden" name="vehicle_type" value="{{ selected_vehicle_type }}">
+            {% endif %}
+            <div class="col-md-10">
+                <div class="input-group">
+                    <span class="input-group-text bg-saas-card border-saas text-secondary-subtle">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="q" class="form-control bg-saas-card border-saas text-white"
+                           placeholder="Search by service name: General Service, Engine Repair, Oil Change, Chain Adjustment, Puncture..."
+                           value="{{ search_query or '' }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-gold w-100 fw-semibold">
+                    Search
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Services Grid -->
+<section class="py-5 bg-saas-primary text-white" style="min-height: 50vh;">
+    <div class="container">
+        {% if services %}
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="text-secondary-subtle small">
+                    Showing <strong class="text-white">{{ services|length }}</strong> active
+                    {% if selected_vehicle_type %}<strong class="text-accent">{{ selected_vehicle_type }}</strong>{% endif %}
+                    service package{{ 's' if services|length != 1 else '' }}
+                </div>
+            </div>
+
+            <div class="row g-4">
+                {% for s in services %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="service-card-saas d-flex flex-column justify-content-between h-100 p-4 rounded-3 border border-saas" style="background-color: #151F30;">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+                                    {% if s.vehicle_type == 'Two-Wheeler' %}
+                                        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-2 py-1">
+                                            <i class="bi bi-bicycle me-1"></i> Two-Wheeler
+                                        </span>
+                                    {% elif s.vehicle_type == 'Car' %}
+                                        <span class="badge bg-warning bg-opacity-10 text-accent border border-warning border-opacity-25 px-2 py-1">
+                                            <i class="bi bi-car-front-fill me-1"></i> Car Service
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">
+                                            <i class="bi bi-wrench me-1"></i> Car &amp; Two-Wheeler
+                                        </span>
+                                    {% endif %}
+                                    <span class="badge bg-dark text-secondary-subtle border border-saas">
+                                        <i class="bi bi-clock me-1"></i> {{ s.estimated_duration or 60 }} mins
+                                    </span>
+                                </div>
+                                <h5 class="fw-bold text-white mb-2">{{ s.service_name or s.name }}</h5>
+                                <p class="text-secondary-subtle small mb-3">
+                                    {{ s.description or 'Comprehensive multi-point inspection and repair at local workshops.' }}
+                                </p>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top border-saas mt-auto">
+                                <div>
+                                    <small class="text-secondary-subtle d-block" style="font-size: 0.72rem;">PACKAGE PRICE</small>
+                                    <span class="fw-bold text-accent fs-5">₹{{ "%.2f"|format(s.price) }}</span>
+                                </div>
+                                {% if session.get('user_role') == 'customer' %}
+                                    <a href="{{ url_for('customer.new_booking', service_id=s.id) }}" class="btn btn-gold btn-sm px-3">
+                                        Book Now
+                                    </a>
+                                {% else %}
+                                    <a href="{{ url_for('auth.login', next=url_for('customer.new_booking', service_id=s.id)) }}" class="btn btn-gold btn-sm px-3">
+                                        Book Now
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="overview-card p-5 text-center my-4 max-w-lg mx-auto">
+                <div class="d-inline-flex p-3 rounded-circle bg-warning bg-opacity-10 text-accent mb-3 fs-2">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h4 class="fw-bold text-white mb-2">No Matching Services Found</h4>
+                <p class="text-secondary-subtle small mb-4">
+                    We couldn't find any service packages matching your query.
+                </p>
+                <a href="{{ url_for('main.services') }}" class="btn btn-gold px-4">
+                    View All Services
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

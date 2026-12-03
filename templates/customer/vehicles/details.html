@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}{{ vehicle.brand or vehicle.make }} {{ vehicle.model }} – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.vehicles') }}" class="text-decoration-none">Vehicles</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ vehicle.registration_number }}</li>
+        </ol>
+    </nav>
+
+    <!-- Header Banner -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-circle">
+                        <i class="bi {% if vehicle.vehicle_type == 'Two-Wheeler' %}bi-bicycle{% else %}bi-car-front-fill{% endif %} fs-1"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="badge bg-dark font-monospace fs-6">{{ vehicle.vehicle_type or 'Car' }}</span>
+                            <span class="badge bg-secondary font-monospace fs-6">{{ vehicle.registration_number }}</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">Active in Garage</span>
+                        </div>
+                        <h2 class="fw-bold mb-0">{{ vehicle.brand or vehicle.make }} {{ vehicle.model }}</h2>
+                        <span class="text-muted small">
+                            {{ vehicle.variant or 'Standard' }} &bull; {{ vehicle.manufacturing_year or vehicle.year }} Model &bull; {{ vehicle.fuel_type }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('customer.edit_vehicle', vehicle_id=vehicle.id) }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-pencil me-1"></i> Edit Vehicle
+                    </a>
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteVehicleModal">
+                        <i class="bi bi-trash me-1"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Specifications Grid -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-2 bg-light text-primary rounded"><i class="bi bi-speedometer2 fs-4"></i></div>
+                    <div>
+                        <span class="text-muted small d-block">Odometer</span>
+                        <strong class="fs-5 font-monospace">{{ vehicle.odometer or vehicle.mileage_km }} km</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-2 bg-light text-success rounded"><i class="bi bi-fuel-pump fs-4"></i></div>
+                    <div>
+                        <span class="text-muted small d-block">Fuel Type</span>
+                        <strong class="fs-5">{{ vehicle.fuel_type }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-2 bg-light text-warning rounded"><i class="bi bi-calendar3 fs-4"></i></div>
+                    <div>
+                        <span class="text-muted small d-block">Manufacturing Year</span>
+                        <strong class="fs-5">{{ vehicle.manufacturing_year or vehicle.year }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm p-3 bg-white h-100">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-2 bg-light text-info rounded"><i class="bi bi-palette fs-4"></i></div>
+                    <div>
+                        <span class="text-muted small d-block">Exterior Color</span>
+                        <strong class="fs-5">{{ vehicle.color or 'Unspecified' }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Detailed Attributes -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-info-circle text-primary me-2"></i> Technical Specifications</h5>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <span class="text-muted small d-block">Brand / Manufacturer</span>
+                    <strong>{{ vehicle.brand or vehicle.make }}</strong>
+                </div>
+                <div class="col-md-4">
+                    <span class="text-muted small d-block">Model & Trim</span>
+                    <strong>{{ vehicle.model }} {% if vehicle.variant %}({{ vehicle.variant }}){% endif %}</strong>
+                </div>
+                <div class="col-md-4">
+                    <span class="text-muted small d-block">VIN (Chassis ID)</span>
+                    <strong class="font-monospace text-uppercase">{{ vehicle.vin or 'Not Recorded' }}</strong>
+                </div>
+                <div class="col-md-4">
+                    <span class="text-muted small d-block">Added to Profile</span>
+                    <span>{{ vehicle.created_at }}</span>
+                </div>
+                <div class="col-md-4">
+                    <span class="text-muted small d-block">Last Modified</span>
+                    <span>{{ vehicle.updated_at }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Service History Logs -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0 d-flex align-items-center">
+                <i class="bi bi-journal-check text-success me-2"></i> Maintenance & Service History
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if service_history %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Date</th>
+                                <th>Mileage at Service</th>
+                                <th>Work Performed Summary</th>
+                                <th>Total Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sh in service_history %}
+                                <tr>
+                                    <td>{{ sh.service_date }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ sh.mileage_at_service }} km</span></td>
+                                    <td>{{ sh.summary }}</td>
+                                    <td class="fw-semibold text-dark">₹{{ "%.2f"|format(sh.total_cost) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-4 text-center text-muted">
+                    <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
+                    No previous service records logged for this vehicle yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Linked Service Bookings -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0 d-flex align-items-center">
+                <i class="bi bi-calendar2-check text-primary me-2"></i> Linked Service Appointments
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if bookings %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Booking Number</th>
+                                <th>Workshop</th>
+                                <th>Scheduled Date</th>
+                                <th>Status</th>
+                                <th>Est. Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in bookings %}
+                                <tr>
+                                    <td class="font-monospace fw-semibold">{{ b.booking_number }}</td>
+                                    <td>{{ b.workshop_name }}</td>
+                                    <td>{{ b.booking_date }} ({{ b.preferred_time_slot }})</td>
+                                    <td>
+                                        <span class="badge bg-{% if b.status == 'completed' %}success{% elif b.status == 'confirmed' %}primary{% elif b.status == 'cancelled' %}danger{% else %}warning text-dark{% endif %}">
+                                            {{ b.status }}
+                                        </span>
+                                    </td>
+                                    <td>₹{{ "%.2f"|format(b.total_estimated_cost) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-4 text-center text-muted">
+                    <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
+                    No service appointments booked for this vehicle yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteVehicleModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-danger" id="modalLabel">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Vehicle Deletion
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <p class="mb-2">Are you sure you want to permanently delete this vehicle from your profile?</p>
+                    <div class="p-3 bg-light rounded border">
+                        <strong>{{ vehicle.brand or vehicle.make }} {{ vehicle.model }}</strong><br>
+                        <span class="text-muted font-monospace small">Plate: {{ vehicle.registration_number }}</span>
+                    </div>
+                    <div class="text-muted small mt-2">
+                        Safety constraint: Vehicles with active bookings or historical service orders cannot be deleted.
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <form method="POST" action="{{ url_for('customer.delete_vehicle', vehicle_id=vehicle.id) }}">
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="bi bi-trash-fill me-1"></i> Confirm Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

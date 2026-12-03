@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.order_number }} Details – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.dashboard') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.orders_history') }}">My Orders</a></li>
+            <li class="breadcrumb-item active" aria-current="page">#{{ order.order_number }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                Order <span class="text-primary font-monospace">#{{ order.order_number }}</span>
+            </h1>
+            <p class="text-muted small mb-0">
+                Placed on {{ order.created_at }} &bull; Payment: <span class="badge bg-success-subtle text-success border border-success">{{ order.payment_status|capitalize }}</span>
+            </p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0 align-items-center flex-wrap">
+            <a href="{{ url_for('customer.order_invoice', order_id=order.id) }}" class="btn btn-outline-primary btn-sm fw-semibold">
+                <i class="bi bi-receipt me-1"></i> View Invoice
+            </a>
+            {% if order.payment_status != 'paid' %}
+            <button type="button" class="btn btn-success btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#orderPaymentModal">
+                <i class="bi bi-credit-card me-1"></i> Make Payment (₹{{ "%.2f"|format(order.total_amount) }})
+            </button>
+            {% else %}
+            <span class="badge bg-success fs-6 px-3 py-2">
+                <i class="bi bi-check-circle-fill me-1"></i> Paid
+            </span>
+            {% endif %}
+
+            {% if order.order_status == 'placed' %}
+                <span class="badge bg-primary fs-6 px-3 py-2">Placed</span>
+                <!-- Cancel Order Modal Button -->
+                <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancelOrderModal">
+                    <i class="bi bi-x-circle me-1"></i> Cancel Order
+                </button>
+            {% elif order.order_status == 'processing' %}
+                <span class="badge bg-warning text-dark fs-6 px-3 py-2">Processing</span>
+            {% elif order.order_status == 'shipped' %}
+                <span class="badge bg-info text-dark fs-6 px-3 py-2">Shipped</span>
+            {% elif order.order_status == 'delivered' %}
+                <span class="badge bg-success fs-6 px-3 py-2">Delivered</span>
+            {% elif order.order_status == 'cancelled' %}
+                <span class="badge bg-danger fs-6 px-3 py-2">Cancelled</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Fulfillment Tracking Timeline -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="row text-center position-relative">
+                <div class="col-3">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center {% if order.order_status in ('placed', 'processing', 'shipped', 'delivered') %}bg-primary text-white{% else %}bg-light text-muted{% endif %}" style="width: 44px; height: 44px;">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <div class="small fw-bold mt-2">Order Placed</div>
+                </div>
+                <div class="col-3">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center {% if order.order_status in ('processing', 'shipped', 'delivered') %}bg-primary text-white{% else %}bg-light text-muted{% endif %}" style="width: 44px; height: 44px;">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div class="small fw-bold mt-2">Processing</div>
+                </div>
+                <div class="col-3">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center {% if order.order_status in ('shipped', 'delivered') %}bg-primary text-white{% else %}bg-light text-muted{% endif %}" style="width: 44px; height: 44px;">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                    <div class="small fw-bold mt-2">In Transit</div>
+                </div>
+                <div class="col-3">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center {% if order.order_status == 'delivered' %}bg-success text-white{% else %}bg-light text-muted{% endif %}" style="width: 44px; height: 44px;">
+                        <i class="bi bi-house-check"></i>
+                    </div>
+                    <div class="small fw-bold mt-2">Delivered</div>
+                </div>
+            </div>
+            {% if order.order_status == 'cancelled' %}
+                <div class="alert alert-danger mt-3 mb-0 small text-center">
+                    <i class="bi bi-info-circle me-1"></i> This order was cancelled and inventory was restocked.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Order Items Breakdown -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light py-3">
+                    <h5 class="card-title h6 fw-bold mb-0">
+                        <i class="bi bi-cart-check me-2"></i>Ordered Items
+                    </h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Item</th>
+                                <th>Category / Specs</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for itm in order.line_items %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ itm.product_name }}</div>
+                                        <small class="badge {% if itm.item_type == 'tyre' %}bg-secondary{% else %}bg-primary{% endif %} text-uppercase" style="font-size: 0.65rem;">
+                                            {{ itm.item_type }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ itm.product_details }}</small>
+                                    </td>
+                                    <td class="text-center fw-bold">{{ itm.quantity }}</td>
+                                    <td class="text-end">₹{{ "%.2f"|format(itm.unit_price) }}</td>
+                                    <td class="text-end fw-bold text-success">₹{{ "%.2f"|format(itm.subtotal) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="4" class="text-end">Total Amount:</th>
+                                <th class="text-end fw-bold fs-5 text-success">₹{{ "%.2f"|format(order.total_amount) }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shipping & Customer Info -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light py-3">
+                    <h5 class="card-title h6 fw-bold mb-0">
+                        <i class="bi bi-geo-alt-fill text-danger me-2"></i>Delivery Destination
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="small text-muted text-uppercase fw-semibold mb-1">Recipient</div>
+                    <div class="fw-bold text-dark">{{ order.customer_name }}</div>
+                    <div class="small text-muted">{{ order.customer_email }}</div>
+                    <div class="small text-muted mb-3">{{ order.customer_phone or 'No phone registered' }}</div>
+
+                    <div class="small text-muted text-uppercase fw-semibold mb-1">Shipping Address</div>
+                    <div class="p-2 bg-light rounded border small">
+                        {{ order.shipping_address }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('customer.orders_history') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Orders
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Order Confirmation Modal -->
+{% if order.order_status == 'placed' %}
+    <div class="modal fade" id="cancelOrderModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="POST" action="{{ url_for('customer.cancel_order_route', order_id=order.id) }}">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold text-danger">Cancel Order #{{ order.order_number }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to cancel this order? The ordered items will be automatically restocked into inventory.</p>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Reason for Cancellation</label>
+                            <input type="text" name="reason" class="form-control" placeholder="Changed mind, ordered wrong size, etc." required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Keep Order</button>
+                        <button type="submit" class="btn btn-danger btn-sm">Yes, Cancel Order</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+{% if order.payment_status != 'paid' %}
+<!-- Make Payment Modal -->
+<div class="modal fade" id="orderPaymentModal" tabindex="-1" aria-labelledby="orderPaymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('customer.pay_order', order_id=order.id) }}">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold" id="orderPaymentModalLabel"><i class="bi bi-wallet2 me-2"></i>Make Payment for Order</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">
+                        Complete verified payment for Order <strong>#{{ order.order_number }}</strong>.
+                    </p>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Total Payable Amount (₹)</label>
+                        <input type="text" class="form-control fw-bold fs-5 text-primary" value="₹{{ "%.2f"|format(order.total_amount) }}" readonly>
+                        <input type="hidden" name="amount" value="{{ order.total_amount }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="order_pm" class="form-label fw-bold small">Select Payment Method <span class="text-danger">*</span></label>
+                        <select class="form-select" id="order_pm" name="payment_method" required>
+                            <option value="card" selected>Credit / Debit Card</option>
+                            <option value="upi">UPI / Instant QR Payment</option>
+                            <option value="net_banking">Net Banking</option>
+                            <option value="bank_transfer">Direct Bank Transfer</option>
+                            <option value="cash">Cash on Delivery (COD)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="order_tx" class="form-label fw-bold small">Transaction / Reference ID</label>
+                        <input type="text" class="form-control" id="order_tx" name="transaction_id" 
+                               placeholder="e.g. UPI-TXN-882201 or Bank Reference (optional)">
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between">
+                    <button type="submit" name="action" value="cancel" class="btn btn-outline-secondary btn-sm" onclick="return confirm('Cancel payment and keep status as Payment Pending?');">
+                        Cancel Payment
+                    </button>
+                    <button type="submit" name="action" value="pay" class="btn btn-success btn-sm fw-bold">
+                        <i class="bi bi-check-circle me-1"></i> Complete Payment (₹{{ "%.2f"|format(order.total_amount) }})
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

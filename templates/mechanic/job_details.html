@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Job #{{ booking.booking_number or booking.id }} – Technician Workspace – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="py-4" style="background-color: #0B1120; min-height: calc(100vh - 140px);">
+    <div class="container py-lg-3" style="max-width: 960px;">
+        
+        <!-- Navigation Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="text-white fw-bold mb-1">
+                    <i class="bi bi-tools text-accent me-2"></i>Job #{{ booking.booking_number or ('BK-' ~ booking.id) }}
+                </h3>
+                <p class="text-secondary-subtle small mb-0">Technician Service Execution & Inspection Console</p>
+            </div>
+            <a href="{{ url_for('mechanic.jobs') }}" class="btn btn-dark-surface btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to My Jobs
+            </a>
+        </div>
+
+        {% set st = (booking.status or 'assigned').lower() %}
+
+        <!-- Status Banner -->
+        <div class="card border-saas p-3 mb-4" style="background-color: #151F30;">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-secondary-subtle small fw-semibold">CURRENT JOB STATUS:</span>
+                    {% if st == 'assigned' %}
+                        <span class="badge bg-primary px-3 py-2 fs-6">ASSIGNED</span>
+                    {% elif st in ('in_progress', 'in progress') %}
+                        <span class="badge bg-warning text-dark px-3 py-2 fs-6"><i class="bi bi-gear-wide-connected me-1"></i>IN PROGRESS</span>
+                    {% elif st == 'completed' %}
+                        <span class="badge bg-info text-dark px-3 py-2 fs-6"><i class="bi bi-check-circle me-1"></i>Completed — Awaiting Workshop Review</span>
+                    {% elif st in ('ready_for_pickup', 'ready_for_delivery') %}
+                        <span class="badge bg-info text-dark px-3 py-2 fs-6"><i class="bi bi-box-seam me-1"></i>READY FOR PICKUP</span>
+                    {% elif st == 'closed' %}
+                        <span class="badge bg-success px-3 py-2 fs-6"><i class="bi bi-check2-all me-1"></i>CLOSED / HANDOVER FINISHED</span>
+                    {% else %}
+                        <span class="badge bg-secondary px-3 py-2 fs-6">{{ booking.status|upper }}</span>
+                    {% endif %}
+                </div>
+                
+                {% if booking.service_start_time %}
+                    <div class="text-secondary-subtle small">
+                        <i class="bi bi-clock me-1 text-accent"></i>Started: {{ booking.service_start_time }}
+                    </div>
+                {% endif %}
+                {% if booking.completion_time %}
+                    <div class="text-secondary-subtle small ms-sm-2">
+                        <i class="bi bi-check-circle me-1 text-success"></i>Completed: {{ booking.completion_time }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <!-- Left Column: Read-Only Booking Summary -->
+            <div class="col-lg-5">
+                <div class="card border-saas h-100 p-4" style="background-color: #151F30;">
+                    <h5 class="text-white fw-bold mb-3 border-bottom border-saas pb-2">
+                        <i class="bi bi-info-circle text-accent me-2"></i>Job Information
+                    </h5>
+                    
+                    <div class="mb-3">
+                        <label class="text-secondary-subtle small d-block">Customer</label>
+                        <div class="text-white fw-semibold fs-6">{{ booking.customer.name if booking.customer else 'Customer' }}</div>
+                        <div class="text-secondary-subtle small">{{ booking.customer.phone if booking.customer else '' }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-secondary-subtle small d-block">Vehicle & Registration</label>
+                        <div class="text-white fw-semibold fs-6">
+                            {{ booking.vehicle.brand if booking.vehicle else '' }} {{ booking.vehicle.model if booking.vehicle else '' }}
+                        </div>
+                        <span class="badge bg-dark-surface text-accent border border-saas font-monospace mt-1">
+                            {{ booking.vehicle.registration_number if booking.vehicle else '' }}
+                        </span>
+                        {% if booking.vehicle and booking.vehicle.fuel_type %}
+                            <span class="text-secondary-subtle small ms-1">&bull; {{ booking.vehicle.fuel_type }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-secondary-subtle small d-block">Workshop</label>
+                        <div class="text-white fw-semibold fs-6">{{ booking.workshop.name if booking.workshop else 'Workshop' }}</div>
+                        <div class="text-secondary-subtle small">{{ booking.workshop.city if booking.workshop else '' }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-secondary-subtle small d-block">Service Package</label>
+                        <div class="text-white fw-semibold fs-6">{{ booking.service.name if booking.service else 'Service Package' }}</div>
+                        <div class="text-accent small fw-bold mt-1">₹{{ "%.2f"|format(booking.service.price if booking.service else 0.0) }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-secondary-subtle small d-block">Booking Date & Time</label>
+                        <div class="text-white fw-semibold fs-6">{{ booking.booking_date }}</div>
+                        <div class="text-secondary-subtle small">{{ booking.preferred_time_slot or 'Standard Slot' }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="text-secondary-subtle small d-block">Assigned Mechanic</label>
+                        <div class="text-white fw-semibold fs-6">
+                            <i class="bi bi-person-gear text-accent me-1"></i>
+                            {{ mechanic.name or user.name }}
+                        </div>
+                    </div>
+
+                    {% if booking.notes or booking.service_description %}
+                    <div class="mt-3 p-3 rounded border border-saas" style="background-color: #0E1726;">
+                        <label class="text-accent small fw-bold d-block mb-1">
+                            <i class="bi bi-pencil-square me-1"></i>Customer Notes / Problem Symptoms:
+                        </label>
+                        <p class="text-white-50 small mb-0">{{ booking.notes or booking.service_description }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if booking.review_notes %}
+                    <div class="mt-3 p-3 rounded border border-warning border-opacity-50" style="background-color: rgba(255, 193, 7, 0.05);">
+                        <label class="text-warning small fw-bold d-block mb-1">
+                            <i class="bi bi-exclamation-triangle me-1"></i>Workshop Manager Review Note:
+                        </label>
+                        <p class="text-warning-subtle small mb-0">{{ booking.review_notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right Column: Mechanic Actions & Service Entry Form -->
+            <div class="col-lg-7">
+                <div class="card border-saas h-100 p-4" style="background-color: #151F30;">
+                    
+                    {% if st in ('assigned', 'pending', 'confirmed') %}
+                        <!-- STEP 1: START SERVICE -->
+                        <div class="text-center py-5">
+                            <div class="mb-3">
+                                <i class="bi bi-play-circle text-accent" style="font-size: 3.5rem;"></i>
+                            </div>
+                            <h4 class="text-white fw-bold">Ready to Begin Service?</h4>
+                            <p class="text-secondary-subtle small mb-4" style="max-width: 480px; margin: 0 auto;">
+                                Click below to start mechanical diagnostics and vehicle service. This will change the status to <strong>IN PROGRESS</strong> and record the start timestamp.
+                            </p>
+                            <form method="POST" action="{{ url_for('mechanic.start_job', booking_id=booking.id) }}">
+                                <button type="submit" class="btn btn-gold btn-hero shadow">
+                                    <i class="bi bi-play-fill fs-5 me-1"></i> Start Service
+                                </button>
+                            </form>
+                        </div>
+
+                    {% elif st in ('in_progress', 'in progress') %}
+                        <!-- STEP 2: IN PROGRESS SERVICE ENTRY FORM -->
+                        <h5 class="text-white fw-bold mb-3 border-bottom border-saas pb-2">
+                            <i class="bi bi-journal-text text-accent me-2"></i>Service Entry & Inspection Findings
+                        </h5>
+                        <p class="text-secondary-subtle small mb-4">Enter inspection observations, work performed, and technician notes below.</p>
+
+                        <form method="POST" action="{{ url_for('mechanic.save_progress', booking_id=booking.id) }}" id="serviceEntryForm">
+                            
+                            <!-- Inspection Findings -->
+                            <div class="mb-4">
+                                <label class="form-label text-white small fw-semibold">
+                                    <i class="bi bi-search text-accent me-1"></i>Inspection Findings
+                                </label>
+                                <textarea name="inspection_findings" class="form-control form-control-dark" rows="3" placeholder="Describe diagnostic findings (e.g. Brake pad wear 80%, minor oil seep near oil pan, battery health OK)...">{{ booking.inspection_findings or '' }}</textarea>
+                            </div>
+
+                            <!-- Work Performed -->
+                            <div class="mb-4">
+                                <label class="form-label text-white small fw-semibold">
+                                    <i class="bi bi-tools text-accent me-1"></i>Work Performed
+                                </label>
+                                <textarea name="work_performed" class="form-control form-control-dark" rows="3" placeholder="List all services & repairs completed (e.g. Replaced front brake pads, replaced synthetic engine oil 4L, cleaned air filter)...">{{ booking.work_performed or '' }}</textarea>
+                            </div>
+
+                            <!-- Mechanic Notes -->
+                            <div class="mb-4">
+                                <label class="form-label text-white small fw-semibold">
+                                    <i class="bi bi-clipboard-check text-accent me-1"></i>Mechanic Notes
+                                </label>
+                                <textarea name="mechanic_notes" class="form-control form-control-dark" rows="3" placeholder="Additional observations, recommended future maintenance, or technician comments...">{{ booking.mechanic_notes or '' }}</textarea>
+                            </div>
+
+                            <!-- Action Buttons: Save Progress / Complete Service -->
+                            <div class="d-flex flex-column flex-sm-row gap-2 pt-2 border-top border-saas">
+                                <button type="submit" formaction="{{ url_for('mechanic.save_progress', booking_id=booking.id) }}" class="btn btn-dark-surface btn-sm py-2 px-3 fw-semibold">
+                                    <i class="bi bi-save me-1"></i> Save Progress
+                                </button>
+                                <button type="submit" formaction="{{ url_for('mechanic.complete_job', booking_id=booking.id) }}" class="btn btn-gold btn-sm py-2 px-4 fw-bold ms-sm-auto shadow-sm">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Mark Service Completed
+                                </button>
+                            </div>
+                        </form>
+
+                    {% else %}
+                        <!-- STEP 3: COMPLETED / READ-ONLY VIEW -->
+                        <h5 class="text-white fw-bold mb-3 border-bottom border-saas pb-2">
+                            <i class="bi bi-check2-square text-success me-2"></i>Service Findings Summary
+                        </h5>
+                        <div class="alert alert-info border-0 text-dark bg-info bg-opacity-10 border-start border-4 border-info mb-4">
+                            <i class="bi bi-info-circle-fill me-2 text-info"></i>
+                            <strong>Completed — Awaiting Workshop Review</strong>
+                            <div class="small mt-1 text-secondary-subtle">This job has been marked completed and submitted to the workshop administrator for final review.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="text-secondary-subtle small fw-bold d-block mb-1">Inspection Findings:</label>
+                            <div class="p-3 rounded border border-saas text-white-50 small" style="background-color: #0E1726;">
+                                {{ booking.inspection_findings or 'None logged.' }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="text-secondary-subtle small fw-bold d-block mb-1">Work Performed:</label>
+                            <div class="p-3 rounded border border-saas text-white-50 small" style="background-color: #0E1726;">
+                                {{ booking.work_performed or 'None logged.' }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="text-secondary-subtle small fw-bold d-block mb-1">Mechanic Notes:</label>
+                            <div class="p-3 rounded border border-saas text-white-50 small" style="background-color: #0E1726;">
+                                {{ booking.mechanic_notes or 'None logged.' }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

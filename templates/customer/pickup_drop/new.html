@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule Pickup & Drop – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('customer.dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('customer.pickup_drop_list') }}">Pickup & Drop</a></li>
+                    <li class="breadcrumb-item active">New Request</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white p-3">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-truck me-2"></i>Schedule Doorstep Vehicle Pickup & Drop</h4>
+                    <p class="small mb-0 text-white-50">Our verified logistics drivers collect your vehicle, deliver it for servicing, and return it spotless.</p>
+                </div>
+                <div class="card-body p-4">
+                    {% if selected_booking %}
+                    <div class="alert alert-info d-flex align-items-center mb-4">
+                        <i class="bi bi-link-45deg fs-3 me-3"></i>
+                        <div>
+                            <strong>Linked to Booking #{{ selected_booking.booking_number }}</strong>
+                            <div class="small">Service Date: {{ selected_booking.booking_date }} | Workshop: {{ selected_booking.workshop_name }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="{{ url_for('customer.new_pickup_drop') }}">
+                        <input type="hidden" name="booking_id" value="{{ selected_booking.id if selected_booking else '' }}">
+
+                        <!-- Workshop Selection -->
+                        <div class="mb-3">
+                            <label for="workshop_id" class="form-label fw-bold">Select Service Center / Workshop <span class="text-danger">*</span></label>
+                            <select class="form-select" id="workshop_id" name="workshop_id" required>
+                                <option value="" disabled {% if not selected_booking %}selected{% endif %}>Choose authorized workshop...</option>
+                                {% for ws in workshops %}
+                                <option value="{{ ws.id }}" 
+                                    {% if selected_booking and selected_booking.workshop_id == ws.id %}selected{% endif %}>
+                                    {{ ws.name }} – {{ ws.city }}, {{ ws.state }} ({{ ws.phone }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Vehicle Selection -->
+                        <div class="mb-3">
+                            <label for="vehicle_id" class="form-label fw-bold">Select Vehicle from Garage</label>
+                            <select class="form-select" id="vehicle_id" name="vehicle_id">
+                                <option value="">Choose vehicle (Optional if standalone request)...</option>
+                                {% for v in vehicles %}
+                                <option value="{{ v.id }}" 
+                                    {% if selected_booking and selected_booking.vehicle_id == v.id %}selected{% endif %}>
+                                    [{{ v.vehicle_type or 'Car' }}] {{ v.brand }} {{ v.model }} (Plate: {{ v.registration_number }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Don't see your vehicle? <a href="{{ url_for('customer.add_vehicle') }}">Register a new vehicle</a> first.</div>
+                        </div>
+
+                        <!-- Request Type -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Logistics Scope <span class="text-danger">*</span></label>
+                            <div class="d-flex gap-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="request_type" id="type_both" value="both" checked>
+                                    <label class="form-check-label" for="type_both">
+                                        <i class="bi bi-arrow-left-right me-1 text-primary"></i> Both (Pickup & Return Drop)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="request_type" id="type_pickup" value="pickup">
+                                    <label class="form-check-label" for="type_pickup">
+                                        <i class="bi bi-box-arrow-in-right me-1 text-info"></i> Pickup Only
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="request_type" id="type_drop" value="drop">
+                                    <label class="form-check-label" for="type_drop">
+                                        <i class="bi bi-box-arrow-right me-1 text-success"></i> Return Drop Only
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Addresses -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="pickup_address" class="form-label fw-bold">Pickup Address</label>
+                                <textarea class="form-control" id="pickup_address" name="pickup_address" rows="3" placeholder="Apartment / Office address, landmark, pincode..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="drop_address" class="form-label fw-bold">Drop-off Address</label>
+                                <textarea class="form-control" id="drop_address" name="drop_address" rows="3" placeholder="Leave blank if same as pickup address..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Preferred Pickup Time -->
+                        <div class="mb-3">
+                            <label for="pickup_time" class="form-label fw-bold">Preferred Pickup Date & Time</label>
+                            <input type="text" class="form-control" id="pickup_time" name="pickup_time" placeholder="e.g. 2026-10-06 09:30 AM or Morning slot">
+                        </div>
+
+                        <!-- Special Instructions -->
+                        <div class="mb-4">
+                            <label for="notes" class="form-label fw-bold">Special Logistics Notes / Gate Codes</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="2" placeholder="e.g. Call guard at Gate 2, car is parked on basement level 1..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('customer.pickup_drop_list') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-check-circle me-1"></i> Submit Pickup Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

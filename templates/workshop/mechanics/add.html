@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Add Mechanic – {{ workshop.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <!-- Breadcrumbs -->
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small">
+                    <li class="breadcrumb-item"><a href="{{ url_for('workshop.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('workshop.mechanics') }}" class="text-decoration-none">Mechanics</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Add Mechanic</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0 d-flex align-items-center">
+                        <i class="bi bi-person-plus-fill text-primary me-2"></i> Register New Workshop Mechanic
+                    </h5>
+                    <p class="text-muted small mb-0">Technicians will be assigned to job cards and service bookings.</p>
+                </div>
+
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('workshop.add_mechanic') }}" novalidate>
+                        <!-- Basic Info -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-12">
+                                <label for="name" class="form-label fw-semibold">Mechanic Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="name" name="name"
+                                       value="{{ form_data.get('name', '') }}" placeholder="e.g. Johnathan Smith" required autofocus>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="email" class="form-label fw-semibold">Contact Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="email" name="email"
+                                       value="{{ form_data.get('email', '') }}" placeholder="mechanic@workshop.com" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" id="phone" name="phone"
+                                       value="{{ form_data.get('phone', '') }}" placeholder="+1 555 123 4567" required>
+                            </div>
+                        </div>
+
+                        <!-- Technical Qualifications -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-8">
+                                <label for="specialization" class="form-label fw-semibold">Technical Specialization <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="specialization" name="specialization"
+                                       value="{{ form_data.get('specialization', '') }}" placeholder="e.g. Engine Overhauls, Clutch & Gearbox, Two-Wheeler Tuning" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="experience_years" class="form-label fw-semibold">Experience (Years) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="experience_years" name="experience_years"
+                                           value="{{ form_data.get('experience_years', '3') }}" min="0" required>
+                                    <span class="input-group-text bg-light text-muted">yrs</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status Controls -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="availability_status" class="form-label fw-semibold">Availability Status</label>
+                                <select class="form-select" id="availability_status" name="availability_status">
+                                    <option value="available" {% if form_data.get('availability_status') == 'available' %}selected{% endif %}>Available for Booking</option>
+                                    <option value="busy" {% if form_data.get('availability_status') == 'busy' %}selected{% endif %}>Busy / Assigned</option>
+                                    <option value="on_leave" {% if form_data.get('availability_status') == 'on_leave' %}selected{% endif %}>On Leave</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="employment_status" class="form-label fw-semibold">Mechanic Level</label>
+                                <select class="form-select" id="employment_status" name="employment_status">
+                                    <option value="senior" {% if form_data.get('employment_status', 'senior') in ('senior', 'active') %}selected{% endif %}>Senior Mechanic</option>
+                                    <option value="junior" {% if form_data.get('employment_status') == 'junior' %}selected{% endif %}>Junior Mechanic</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <a href="{{ url_for('workshop.mechanics') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                <i class="bi bi-person-check-fill me-1"></i> Add Mechanic
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

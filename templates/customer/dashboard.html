@@ -1,0 +1,1762 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard - AutoAssist{% endblock %}
+
+{% block content %}
+<style>
+.stat-card-clickable {
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.stat-card-clickable:hover {
+    border-color: rgba(245, 179, 1, 0.5) !important;
+    background-color: #172338 !important;
+    transform: translateY(-2px);
+}
+.tab-card-active {
+    border: 1px solid rgba(245, 179, 1, 0.8) !important;
+    background-color: #1B2940 !important;
+    box-shadow: 0 0 18px rgba(245, 179, 1, 0.3) !important;
+    transform: translateY(-2px);
+}
+.service-row-hover:hover {
+    background-color: #1a2840 !important;
+}
+
+/* Customer Portal - Service Tracking Enhancements */
+.customer-service-card {
+    background: linear-gradient(145deg, #152236 0%, #0F1726 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 14px;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.customer-service-card:hover {
+    border-color: rgba(245, 179, 1, 0.45) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+}
+.filter-chip-btn {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #94a3b8;
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all 0.18s ease;
+}
+.filter-chip-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+.filter-chip-btn.active {
+    background: #F5B301;
+    color: #0b1120;
+    font-weight: 700;
+    border-color: #F5B301;
+    box-shadow: 0 2px 10px rgba(245, 179, 1, 0.35);
+}
+.view-mode-btn {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: #94a3b8;
+    padding: 5px 12px;
+    font-size: 0.82rem;
+    transition: all 0.15s ease;
+}
+.view-mode-btn.active {
+    background: rgba(245, 179, 1, 0.18);
+    color: #F5B301;
+    border-color: rgba(245, 179, 1, 0.5);
+    font-weight: 600;
+}
+.stepper-node {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    background: #111A29;
+    color: #64748b;
+    position: relative;
+    z-index: 2;
+    transition: all 0.25s ease;
+}
+.stepper-node.completed {
+    background: #10b981;
+    border-color: #10b981;
+    color: #fff;
+}
+.stepper-node.current {
+    background: #F5B301;
+    border-color: #F5B301;
+    color: #0b1120;
+    box-shadow: 0 0 16px rgba(245, 179, 1, 0.6);
+    animation: pulse-gold 2s infinite;
+}
+@keyframes pulse-gold {
+    0% { box-shadow: 0 0 0 0 rgba(245, 179, 1, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(245, 179, 1, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(245, 179, 1, 0); }
+}
+</style>
+
+<div class="py-4" style="background-color: #0B1120; min-height: calc(100vh - 140px);">
+    <div class="container-fluid px-lg-4">
+
+        <!-- ========================================================================= -->
+        <!-- 1. WELCOME BANNER & ACTIONS (Top Header)                                  -->
+        <!-- ========================================================================= -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-warning bg-opacity-10 text-accent border border-warning border-opacity-25 px-2 py-1">
+                        <i class="bi bi-person-circle me-1"></i> CUSTOMER PORTAL
+                    </span>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">
+                        <i class="bi bi-shield-check me-1"></i> Verified Account
+                    </span>
+                </div>
+                <h1 class="h2 fw-bold text-white mb-1">Welcome back, {{ customer.name }}</h1>
+                <p class="text-secondary-subtle small mb-0">{{ customer.email }} &bull; {{ customer.phone or '+91 98470 10001' }}</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('customer.new_booking') }}" class="btn btn-warning text-dark fw-bold btn-sm shadow-sm d-inline-flex align-items-center gap-2 px-3 py-2">
+                    <i class="bi bi-calendar2-check"></i> Book a Service
+                </a>
+                <a href="{{ url_for('customer.new_roadside') }}" class="btn btn-danger text-white fw-bold btn-sm shadow-sm d-inline-flex align-items-center gap-2 px-3 py-2">
+                    <i class="bi bi-geo-alt-fill"></i> Roadside Help (SOS)
+                </a>
+                <a href="{{ url_for('customer.add_vehicle') }}" class="btn btn-dark-surface btn-sm shadow-sm d-inline-flex align-items-center gap-2 px-3 py-2">
+                    <i class="bi bi-car-front"></i> Add Vehicle
+                </a>
+                <a href="{{ url_for('customer.services') }}" class="btn btn-dark-surface btn-sm shadow-sm d-inline-flex align-items-center gap-2 px-3 py-2">
+                    <i class="bi bi-wrench"></i> Browse Services
+                </a>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- 2. PAYMENT ACTION REQUIRED ALERT BANNER                                    -->
+        <!-- ========================================================================= -->
+        {% if pending_payments_count > 0 %}
+        <div class="card border-0 mb-4 rounded-3 p-3" style="background-color: #172033; border: 1px solid rgba(245, 179, 1, 0.25) !important;">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-2 d-flex align-items-center justify-content-center" style="background-color: #F5B301; color: #000; width: 44px; height: 44px;">
+                        <i class="bi bi-credit-card-2-front-fill fs-5"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-warning fw-bold mb-0">Payment Action Required</h6>
+                        <p class="text-secondary-subtle small mb-0">You have {{ pending_payments_count }} service invoice(s) pending payment. Please review and pay to complete your order.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="switchDashboardTab('invoices')" class="btn btn-warning text-dark fw-bold px-3 py-2 d-inline-flex align-items-center text-nowrap">
+                    <i class="bi bi-receipt me-2"></i> Review &amp; Pay Invoices &rarr;
+                </button>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ========================================================================= -->
+        <!-- 3. THE 8 STAT CARDS (The Clickable Switches)                              -->
+        <!-- ========================================================================= -->
+        <div class="row g-3 mb-4" id="dashboard-tab-cards">
+            <!-- Card 1: My Garage -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card h-100 p-3 stat-card-clickable cursor-pointer" 
+                     id="tab-btn-garage"
+                     style="background-color: #151F30; cursor: pointer;" 
+                     onclick="switchDashboardTab('garage')">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">MY GARAGE</div>
+                            <div class="fs-4 fw-bold text-white mt-1">{{ total_vehicles }}</div>
+                        </div>
+                        <div class="rounded-3 p-2" style="background: rgba(245, 179, 1, 0.12); color: #F5B301;">
+                            <i class="bi bi-car-front fs-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-warning small fw-semibold d-flex align-items-center gap-1">
+                        <span>View Garage &rarr;</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Active Services -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card h-100 p-3 stat-card-clickable cursor-pointer" 
+                     id="tab-btn-services"
+                     style="background-color: #151F30; cursor: pointer; border: 1px solid rgba(245, 179, 1, 0.45) !important;" 
+                     onclick="switchDashboardTab('services')">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">ACTIVE SERVICES</div>
+                            <div class="fs-4 fw-bold text-warning mt-1">{{ active_bookings|length }}</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-warning" style="background: rgba(255, 193, 7, 0.12);">
+                            <i class="bi bi-hourglass-split fs-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-warning small fw-semibold d-flex align-items-center gap-1">
+                        <span>Track Live &rarr;</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: History -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card h-100 p-3 stat-card-clickable cursor-pointer" 
+                     id="tab-btn-history"
+                     style="background-color: #151F30; cursor: pointer;" 
+                     onclick="switchDashboardTab('history')">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">HISTORY</div>
+                            <div class="fs-4 fw-bold text-success mt-1">{{ completed_bookings|length }}</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-success" style="background: rgba(34, 197, 94, 0.12);">
+                            <i class="bi bi-check-circle-fill fs-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-success small fw-semibold d-flex align-items-center gap-1">
+                        <span>View History &rarr;</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: Workshop Profile -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card h-100 p-3 stat-card-clickable cursor-pointer" 
+                     id="tab-btn-workshops"
+                     style="background-color: #151F30; cursor: pointer;" 
+                     onclick="switchDashboardTab('workshops')">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">WORKSHOP PROFILE</div>
+                            <div class="fs-4 fw-bold text-info mt-1">{{ total_workshops or 4 }}</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-info" style="background: rgba(56, 189, 248, 0.12);">
+                            <i class="bi bi-shop fs-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-info small fw-semibold d-flex align-items-center gap-1">
+                        <span>View Workshops &rarr;</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 5: Invoices -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card h-100 p-3 stat-card-clickable cursor-pointer" 
+                     id="tab-btn-invoices"
+                     style="background-color: #151F30; cursor: pointer; border: 1px solid rgba(245, 179, 1, 0.45) !important;" 
+                     onclick="switchDashboardTab('invoices')">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">INVOICES</div>
+                            <div class="fs-4 fw-bold text-white mt-1">{{ total_invoices }}</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-primary" style="background: rgba(59, 130, 246, 0.12);">
+                            <i class="bi bi-receipt fs-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-primary small fw-semibold d-flex align-items-center gap-1">
+                        <span>View Invoices &rarr;</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 6: Due Payments -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card h-100 p-3 stat-card-clickable cursor-pointer" 
+                     id="tab-btn-due-payments"
+                     style="background-color: #151F30; cursor: pointer;" 
+                     onclick="switchDashboardTab('due-payments')">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">DUE PAYMENTS</div>
+                            <div class="fs-4 fw-bold {% if pending_payments_count > 0 %}text-danger{% else %}text-white{% endif %} mt-1">
+                                {{ pending_payments_count }}
+                            </div>
+                        </div>
+                        <div class="rounded-3 p-2 text-danger" style="background: rgba(239, 68, 68, 0.12);">
+                            <i class="bi bi-exclamation-circle-fill fs-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-danger small fw-semibold d-flex align-items-center gap-1">
+                        <span>Pay Bills &rarr;</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 7: Roadside Help (SOS) -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card h-100 p-3 stat-card-clickable cursor-pointer" 
+                     id="tab-btn-roadside"
+                     style="background-color: #151F30; cursor: pointer; border: 1px solid rgba(239, 68, 68, 0.35) !important;" 
+                     onclick="switchDashboardTab('roadside')">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">ROADSIDE HELP</div>
+                            <div class="fs-4 fw-bold mt-1 {% if active_roadside_count > 0 %}text-danger{% else %}text-white{% endif %}">
+                                {{ active_roadside_count }} <span class="fs-6 fw-normal text-secondary-subtle">Active</span>
+                            </div>
+                        </div>
+                        <div class="rounded-3 p-2 text-danger" style="background: rgba(239, 68, 68, 0.15);">
+                            <i class="bi bi-geo-alt-fill fs-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-danger small fw-semibold d-flex align-items-center gap-1">
+                        <span>24/7 SOS &rarr;</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 8: Maintenance Reminders -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card h-100 p-3 stat-card-clickable cursor-pointer" 
+                     id="tab-btn-reminders"
+                     style="background-color: #151F30; cursor: pointer;" 
+                     onclick="switchDashboardTab('reminders')">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">REMINDERS</div>
+                            <div class="fs-4 fw-bold text-warning mt-1">
+                                {{ reminder_stats.total }} <span class="fs-6 fw-normal text-secondary-subtle">Due</span>
+                            </div>
+                        </div>
+                        <div class="rounded-3 p-2 text-warning" style="background: rgba(245, 179, 1, 0.12);">
+                            <i class="bi bi-alarm-fill fs-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-warning small fw-semibold d-flex align-items-center gap-1">
+                        <span>Reminders &rarr;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- 4. CLEAN DEFAULT STATE (No details shown until user clicks a card)         -->
+        <!-- ========================================================================= -->
+        <div id="no-tab-selected-placeholder" class="text-center py-5 my-2 rounded-3" style="background-color: #121A2A; border: 1px dashed rgba(255, 255, 255, 0.12);">
+            <div class="mb-2">
+                <i class="bi bi-cursor-fill text-accent fs-3"></i>
+            </div>
+            <h5 class="text-white fw-bold mb-1">Click Any Stat Card Above to View Details</h5>
+            <p class="text-secondary-subtle small mb-0">Select <strong>Active Services</strong>, <strong>My Garage</strong>, <strong>Invoices</strong>, <strong>Roadside Help</strong>, or <strong>Reminders</strong> to open real-time tracking and records.</p>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- 5. INTERACTIVE TAB PANELS (Only shown after user clicks a card)           -->
+        <!-- ========================================================================= -->
+
+        <!-- PANEL 1: MY GARAGE -->
+        <div id="view-garage" class="dashboard-content-panel" style="display: none;">
+            <div class="mb-3">
+                <button type="button" onclick="resetToInitialDashboard()" class="btn btn-dark-surface btn-sm d-inline-flex align-items-center">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </button>
+            </div>
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-2 text-accent" style="background: rgba(245, 179, 1, 0.1);">
+                        <i class="bi bi-car-front-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-white fw-bold mb-0">My Garage</h3>
+                        <p class="text-secondary-subtle small mb-0">Your registered vehicles</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('customer.maintenance_reminders') }}" class="btn btn-dark-surface btn-sm d-inline-flex align-items-center">
+                        <i class="bi bi-alarm text-accent me-1"></i> Reminders
+                    </a>
+                    <a href="{{ url_for('customer.add_vehicle') }}" class="btn btn-warning text-dark fw-bold btn-sm shadow-sm d-inline-flex align-items-center">
+                        <i class="bi bi-plus-circle-fill me-1"></i> Add Vehicle
+                    </a>
+                </div>
+            </div>
+            <div class="card border-saas" style="background-color: #151F30;">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0 align-middle" style="background-color: #151F30;">
+                            <thead>
+                                <tr class="text-secondary-subtle small text-uppercase border-bottom border-saas" style="background-color: #0E1726;">
+                                    <th class="ps-4 py-3">VEHICLE</th>
+                                    <th>REGISTRATION</th>
+                                    <th>YEAR</th>
+                                    <th class="text-end pe-4">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for v in vehicles %}
+                                <tr class="border-bottom border-saas">
+                                    <td class="ps-4 py-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge {% if v.vehicle_type == 'Two-Wheeler' %}bg-info bg-opacity-10 text-info border border-info border-opacity-25{% else %}bg-warning bg-opacity-10 text-accent border border-warning border-opacity-25{% endif %}">
+                                                <i class="bi {% if v.vehicle_type == 'Two-Wheeler' %}bi-bicycle{% else %}bi-car-front-fill{% endif %} me-1"></i>{{ v.vehicle_type or 'Car' }}
+                                            </span>
+                                            <div class="fw-bold text-white">{{ v.brand }} {{ v.model }}</div>
+                                        </div>
+                                        <div class="text-secondary-subtle small mt-1">{{ v.fuel_type or 'Petrol' }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge px-3 py-1 font-monospace" style="background: rgba(245, 179, 1, 0.12); color: #F5B301; border: 1px solid rgba(245, 179, 1, 0.3);">
+                                            {{ v.registration_number }}
+                                        </span>
+                                    </td>
+                                    <td class="text-secondary-subtle">{{ v.year }}</td>
+                                    <td class="text-end pe-4">
+                                        <a href="{{ url_for('customer.edit_vehicle', vehicle_id=v.id) }}" class="btn btn-dark-surface btn-sm px-3">
+                                            Edit Vehicle
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-secondary-subtle">No vehicles registered.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 2: ACTIVE SERVICES (Detailed Live Tracking Spotlight & Table)        -->
+        <div id="view-services" class="dashboard-content-panel" style="display: none;">
+            <div class="mb-3">
+                <button type="button" onclick="resetToInitialDashboard()" class="btn btn-dark-surface btn-sm d-inline-flex align-items-center">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </button>
+            </div>
+
+            <!-- Header Section -->
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-2 text-warning" style="background: rgba(255, 193, 7, 0.12); border: 1px solid rgba(255, 193, 7, 0.25);">
+                        <i class="bi bi-speedometer2 fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h3 class="text-white fw-bold mb-0">Active Services Live Tracking</h3>
+                            <span class="badge bg-warning bg-opacity-20 text-accent border border-warning border-opacity-30 px-2 py-0">
+                                {{ active_bookings|length }} Active
+                            </span>
+                        </div>
+                        <p class="text-secondary-subtle small mb-0">Real-time workshop stage updates, assigned technicians, milestones, and invoice tracking</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ url_for('customer.bookings') }}" class="btn btn-dark-surface btn-sm d-inline-flex align-items-center">
+                        <i class="bi bi-list-check me-1"></i> Full Bookings List
+                    </a>
+                    <a href="{{ url_for('customer.new_booking') }}" class="btn btn-warning text-dark fw-bold btn-sm shadow-sm d-inline-flex align-items-center">
+                        <i class="bi bi-calendar2-plus me-1"></i> Book Another Service
+                    </a>
+                </div>
+            </div>
+
+            {% if active_bookings %}
+            <!-- ========================================================================= -->
+            <!-- SPOTLIGHT BANNER: Real-Time Live Milestone Tracker for Selected Booking   -->
+            <!-- ========================================================================= -->
+            <div class="card border-0 mb-4 rounded-3 shadow-lg overflow-hidden" style="background: linear-gradient(135deg, #17243B 0%, #0F1726 100%); border: 1px solid rgba(245, 179, 1, 0.35) !important;">
+                
+                <!-- Vehicle Selector if customer has multiple active bookings -->
+                {% if active_bookings|length > 1 %}
+                <div class="px-4 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2 border-bottom" style="background: rgba(0, 0, 0, 0.25); border-color: rgba(255, 255, 255, 0.08) !important;">
+                    <div class="d-flex align-items-center gap-2 text-secondary-subtle small">
+                        <i class="bi bi-car-front text-accent"></i>
+                        <span>Tracking Vehicle:</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <select id="spotlightVehicleSelector" class="form-select form-select-sm bg-dark text-white border-secondary" style="min-width: 260px;" onchange="switchSpotlightBooking(this.value)">
+                            {% for b in active_bookings %}
+                            <option value="{{ b.id }}" {% if loop.first %}selected{% endif %}>
+                                #{{ b.id }} &bull; {{ b.vehicle.brand }} {{ b.vehicle.model if b.vehicle else '' }} ({{ b.vehicle.registration_number if b.vehicle else '' }}) &bull; {{ b.status.replace('_', ' ').title() }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Spotlight Views Container -->
+                <div class="p-4">
+                    {% for pb in active_bookings %}
+                    {% set st = (pb.status or '')|lower %}
+                    {% set step_num = 1 %}
+                    {% set step_desc = 'Booking request received. The workshop team is reviewing service requirements.' %}
+                    {% if 'confirm' in st or 'approv' in st %}
+                        {% set step_num = 2 %}
+                        {% set step_desc = 'Booking confirmed! The workshop is scheduled to receive your vehicle.' %}
+                    {% elif 'assign' in st %}
+                        {% set step_num = 3 %}
+                        {% set step_desc = 'Certified technician assigned and conducting initial vehicle diagnostics.' %}
+                    {% elif 'progress' in st %}
+                        {% set step_num = 4 %}
+                        {% set step_desc = 'Vehicle is in the service bay. Maintenance and repairs are actively underway.' %}
+                    {% elif 'ready' in st %}
+                        {% set step_num = 5 %}
+                        {% set step_desc = 'Service completed and final inspection passed! Your vehicle is ready for delivery.' %}
+                    {% elif 'complet' in st or 'close' in st %}
+                        {% set step_num = 6 %}
+                        {% set step_desc = 'Service process completed. Thank you for choosing AutoAssist!' %}
+                    {% endif %}
+
+                    <div id="spotlight-card-{{ pb.id }}" class="spotlight-vehicle-view" style="{% if not loop.first %}display: none;{% endif %}">
+                        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                                    <span class="badge bg-warning text-dark fw-bold px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm">
+                                        <i class="bi bi-broadcast"></i> LIVE SERVICE IN FOCUS
+                                    </span>
+                                    <span class="text-white fw-bold fs-5">#{{ pb.id }} &bull; {{ pb.vehicle.brand }} {{ pb.vehicle.model if pb.vehicle else 'Vehicle' }}</span>
+                                    <span class="badge font-monospace px-2 py-1" style="background: rgba(245, 179, 1, 0.15); color: #F5B301; border: 1px solid rgba(245, 179, 1, 0.3);">
+                                        {{ pb.vehicle.registration_number if pb.vehicle else 'N/A' }}
+                                    </span>
+                                    <span class="badge bg-success bg-opacity-20 text-success border border-success border-opacity-30 px-2 py-1 font-monospace fw-bold">
+                                        Rs. {{ "%.2f"|format(pb.final_amount or pb.total_estimated_cost or (pb.service.price if pb.service else 0.0)) }}
+                                    </span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-3 text-secondary-subtle small">
+                                    <span><i class="bi bi-shop text-accent me-1"></i>Workshop: <strong class="text-white">{{ pb.workshop.name if pb.workshop else 'AutoAssist Workshop' }}</strong> ({{ pb.workshop.city if pb.workshop and pb.workshop.city else 'Main Center' }})</span>
+                                    <span><i class="bi bi-calendar-event text-accent me-1"></i>Date: <strong class="text-white">{{ pb.booking_date }}</strong> ({{ pb.preferred_time_slot or 'Standard' }})</span>
+                                    <span><i class="bi bi-person-gear text-info me-1"></i>Technician: <strong class="text-white">{{ pb.assigned_mechanic.name if pb.assigned_mechanic else 'Assigning Mechanic...' }}</strong></span>
+                                    <span><i class="bi bi-tools text-warning me-1"></i>Package: <strong class="text-white">{{ pb.service.name if pb.service else 'Service Package' }}</strong></span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <a href="{{ url_for('customer.booking_details', booking_id=pb.id) }}" class="btn btn-warning text-dark fw-bold px-4 py-2 shadow-sm d-inline-flex align-items-center gap-2">
+                                    <i class="bi bi-activity fs-5"></i> View Full Live Tracking &rarr;
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- 6-Step Visual Milestone Stepper -->
+                        <div class="pt-3 border-top" style="border-color: rgba(255,255,255,0.08) !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="text-secondary-subtle small fw-bold text-uppercase tracking-wider">Milestone Progress</span>
+                                    <span class="text-secondary-subtle small">&bull; Step {{ step_num }} of 6</span>
+                                </div>
+                                <span class="badge {% if step_num == 4 %}bg-warning text-dark{% elif step_num >= 5 %}bg-success text-white{% else %}bg-info text-dark{% endif %} px-3 py-1 fw-bold fs-6">
+                                    <i class="bi {% if step_num >= 5 %}bi-check2-circle{% elif step_num == 4 %}bi-gear-wide-connected{% else %}bi-clock{% endif %} me-1"></i>
+                                    {{ pb.status.replace('_', ' ').title() }}
+                                </span>
+                            </div>
+
+                            <!-- Stepper Nodes Container -->
+                            <div class="position-relative my-4 px-2">
+                                <!-- Background Connecting Bar -->
+                                <div class="position-absolute top-50 start-0 translate-middle-y w-100" style="height: 4px; background: rgba(255, 255, 255, 0.1); z-index: 1;">
+                                    <div class="h-100 bg-warning" style="width: {{ ((step_num - 1) / 5) * 100 }}%; transition: width 0.4s ease;"></div>
+                                </div>
+
+                                <div class="d-flex justify-content-between position-relative" style="z-index: 2;">
+                                    <!-- Node 1 -->
+                                    <div class="text-center" style="max-width: 90px;">
+                                        <div class="stepper-node mx-auto mb-2 {% if step_num > 1 %}completed{% elif step_num == 1 %}current{% endif %}">
+                                            {% if step_num > 1 %}<i class="bi bi-check-lg"></i>{% else %}<i class="bi bi-clipboard2-check"></i>{% endif %}
+                                        </div>
+                                        <div class="small fw-semibold {% if step_num >= 1 %}text-white{% else %}text-secondary-subtle{% endif %}" style="font-size: 0.76rem;">1. Requested</div>
+                                    </div>
+                                    <!-- Node 2 -->
+                                    <div class="text-center" style="max-width: 90px;">
+                                        <div class="stepper-node mx-auto mb-2 {% if step_num > 2 %}completed{% elif step_num == 2 %}current{% endif %}">
+                                            {% if step_num > 2 %}<i class="bi bi-check-lg"></i>{% else %}<i class="bi bi-calendar2-check"></i>{% endif %}
+                                        </div>
+                                        <div class="small fw-semibold {% if step_num >= 2 %}text-white{% else %}text-secondary-subtle{% endif %}" style="font-size: 0.76rem;">2. Confirmed</div>
+                                    </div>
+                                    <!-- Node 3 -->
+                                    <div class="text-center" style="max-width: 90px;">
+                                        <div class="stepper-node mx-auto mb-2 {% if step_num > 3 %}completed{% elif step_num == 3 %}current{% endif %}">
+                                            {% if step_num > 3 %}<i class="bi bi-check-lg"></i>{% else %}<i class="bi bi-person-badge"></i>{% endif %}
+                                        </div>
+                                        <div class="small fw-semibold {% if step_num >= 3 %}text-white{% else %}text-secondary-subtle{% endif %}" style="font-size: 0.76rem;">3. Assigned</div>
+                                    </div>
+                                    <!-- Node 4 -->
+                                    <div class="text-center" style="max-width: 90px;">
+                                        <div class="stepper-node mx-auto mb-2 {% if step_num > 4 %}completed{% elif step_num == 4 %}current{% endif %}">
+                                            {% if step_num > 4 %}<i class="bi bi-check-lg"></i>{% else %}<i class="bi bi-tools"></i>{% endif %}
+                                        </div>
+                                        <div class="small fw-semibold {% if step_num >= 4 %}text-white{% else %}text-secondary-subtle{% endif %}" style="font-size: 0.76rem;">4. In Progress</div>
+                                    </div>
+                                    <!-- Node 5 -->
+                                    <div class="text-center" style="max-width: 90px;">
+                                        <div class="stepper-node mx-auto mb-2 {% if step_num > 5 %}completed{% elif step_num == 5 %}current{% endif %}">
+                                            {% if step_num > 5 %}<i class="bi bi-check-lg"></i>{% else %}<i class="bi bi-box-seam"></i>{% endif %}
+                                        </div>
+                                        <div class="small fw-semibold {% if step_num >= 5 %}text-white{% else %}text-secondary-subtle{% endif %}" style="font-size: 0.76rem;">5. Ready</div>
+                                    </div>
+                                    <!-- Node 6 -->
+                                    <div class="text-center" style="max-width: 90px;">
+                                        <div class="stepper-node mx-auto mb-2 {% if step_num >= 6 %}completed{% endif %}">
+                                            {% if step_num >= 6 %}<i class="bi bi-check-lg"></i>{% else %}<i class="bi bi-shield-check"></i>{% endif %}
+                                        </div>
+                                        <div class="small fw-semibold {% if step_num >= 6 %}text-white{% else %}text-secondary-subtle{% endif %}" style="font-size: 0.76rem;">6. Delivered</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Customer Reassurance Message -->
+                            <div class="p-2 px-3 rounded-2 mt-2 d-flex align-items-center gap-2" style="background: rgba(245, 179, 1, 0.08); border-left: 3px solid #F5B301;">
+                                <i class="bi bi-info-circle text-accent fs-6"></i>
+                                <span class="small text-secondary-subtle"><strong class="text-white">Current Stage Update:</strong> {{ step_desc }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- ========================================================================= -->
+            <!-- CUSTOMER CONTROLS: Filter Chips, Search Bar & View Mode Toggle            -->
+            <!-- ========================================================================= -->
+            <div class="card border-0 mb-3 p-3 rounded-3" style="background-color: #121C2B; border: 1px solid rgba(255, 255, 255, 0.08) !important;">
+                <div class="row g-2 align-items-center">
+                    <!-- Search Input -->
+                    <div class="col-12 col-md-5">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-dark border-secondary text-secondary-subtle">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" id="activeServicesSearch" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Search vehicle, plate #, workshop, or booking ID..." oninput="searchActiveServices(this.value)">
+                            <button class="btn btn-outline-secondary btn-sm" type="button" onclick="clearActiveServicesSearch()" title="Clear search">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Chips -->
+                    <div class="col-12 col-md-5">
+                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                            <button type="button" class="filter-chip-btn active" data-filter="all" onclick="filterActiveServices('all', this)">
+                                All ({{ active_bookings|length }})
+                            </button>
+                            <button type="button" class="filter-chip-btn" data-filter="progress" onclick="filterActiveServices('progress', this)">
+                                In Progress
+                            </button>
+                            <button type="button" class="filter-chip-btn" data-filter="assigned" onclick="filterActiveServices('assigned', this)">
+                                Tech Assigned
+                            </button>
+                            <button type="button" class="filter-chip-btn" data-filter="confirmed" onclick="filterActiveServices('confirmed', this)">
+                                Confirmed / Pending
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- View Mode Toggle -->
+                    <div class="col-12 col-md-2 text-md-end">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" id="btn-view-cards" class="view-mode-btn active rounded-start" onclick="toggleActiveServicesView('cards')" title="Cards View">
+                                <i class="bi bi-grid me-1"></i> Cards
+                            </button>
+                            <button type="button" id="btn-view-table" class="view-mode-btn rounded-end" onclick="toggleActiveServicesView('table')" title="Table View">
+                                <i class="bi bi-table me-1"></i> Table
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- VIEW 1: CUSTOMER SERVICE CARDS (Grid View)                                -->
+            <!-- ========================================================================= -->
+            <div id="services-cards-container">
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4" id="services-cards-grid">
+                    {% for b in active_bookings %}
+                    {% set st = (b.status or '')|lower %}
+                    {% set cat = 'other' %}
+                    {% if 'progress' in st %}{% set cat = 'progress' %}
+                    {% elif 'assign' in st %}{% set cat = 'assigned' %}
+                    {% elif 'confirm' in st or 'approv' in st or 'pend' in st %}{% set cat = 'confirmed' %}
+                    {% endif %}
+
+                    {% set step_num = 1 %}
+                    {% if 'confirm' in st or 'approv' in st %}{% set step_num = 2 %}
+                    {% elif 'assign' in st %}{% set step_num = 3 %}
+                    {% elif 'progress' in st %}{% set step_num = 4 %}
+                    {% elif 'ready' in st %}{% set step_num = 5 %}
+                    {% elif 'complet' in st or 'close' in st %}{% set step_num = 6 %}
+                    {% endif %}
+
+                    <div class="col service-item-card" data-category="{{ cat }}" data-search="{{ b.id }} {{ b.vehicle.brand if b.vehicle else '' }} {{ b.vehicle.model if b.vehicle else '' }} {{ b.vehicle.registration_number if b.vehicle else '' }} {{ b.workshop.name if b.workshop else '' }} {{ b.status }}">
+                        <div class="customer-service-card h-100 p-3 d-flex flex-column justify-content-between">
+                            <div>
+                                <!-- Card Header -->
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle p-2 text-warning" style="background: rgba(245, 179, 1, 0.12); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="bi bi-car-front-fill fs-6"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="text-white fw-bold mb-0">{{ b.vehicle.brand }} {{ b.vehicle.model if b.vehicle else 'Vehicle' }}</h6>
+                                            <span class="badge px-2 py-0 font-monospace" style="background: rgba(245, 179, 1, 0.12); color: #F5B301; font-size: 0.72rem;">
+                                                {{ b.vehicle.registration_number if b.vehicle else 'N/A' }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <a href="{{ url_for('customer.booking_details', booking_id=b.id) }}" class="fw-bold text-accent font-monospace text-decoration-none small">
+                                            #{{ b.id }} <i class="bi bi-box-arrow-up-right" style="font-size: 0.65rem;"></i>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <!-- Status Badge & Price -->
+                                <div class="d-flex justify-content-between align-items-center my-3 p-2 rounded-2" style="background: rgba(0, 0, 0, 0.2);">
+                                    <div>
+                                        {% if 'confirm' in st or 'approv' in st %}
+                                            <span class="badge rounded-pill px-2 py-1 text-nowrap" style="background: #00d4ff; color: #000; font-weight: 600; font-size: 0.75rem;">
+                                                <i class="bi bi-check2-circle me-1"></i> Confirmed
+                                            </span>
+                                        {% elif 'assign' in st %}
+                                            <span class="badge rounded-pill px-2 py-1 text-nowrap" style="background: #2563eb; color: #fff; font-weight: 500; font-size: 0.75rem;">
+                                                <i class="bi bi-person-check me-1"></i> Tech Assigned
+                                            </span>
+                                        {% elif 'pend' in st %}
+                                            <span class="badge rounded-pill px-2 py-1 text-nowrap" style="background: #eab308; color: #000; font-weight: 600; font-size: 0.75rem;">
+                                                <i class="bi bi-clock me-1"></i> Pending Review
+                                            </span>
+                                        {% elif 'progress' in st %}
+                                            <span class="badge rounded-pill px-2 py-1 text-nowrap" style="background: #f59e0b; color: #000; font-weight: 600; font-size: 0.75rem;">
+                                                <i class="bi bi-gear-fill me-1"></i> In Progress
+                                            </span>
+                                        {% elif 'ready' in st %}
+                                            <span class="badge rounded-pill px-2 py-1 text-nowrap" style="background: #10b981; color: #000; font-weight: 600; font-size: 0.75rem;">
+                                                <i class="bi bi-check-circle me-1"></i> Ready for Delivery
+                                            </span>
+                                        {% else %}
+                                            <span class="badge rounded-pill px-2 py-1 bg-secondary text-capitalize" style="font-size: 0.75rem;">{{ b.status }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="text-accent fw-bold font-monospace fs-6">
+                                            Rs. {{ "%.2f"|format(b.final_amount or b.total_estimated_cost or (b.service.price if b.service else 0.0)) }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Mini Progress Indicator -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center small text-secondary-subtle mb-1" style="font-size: 0.75rem;">
+                                        <span>Progress: Step {{ step_num }} of 6</span>
+                                        <span class="fw-bold text-accent">{{ (step_num * 16.6)|round|int }}%</span>
+                                    </div>
+                                    <div class="progress" style="height: 6px; background-color: rgba(255,255,255,0.08);">
+                                        <div class="progress-bar {% if step_num >= 5 %}bg-success{% else %}bg-warning{% endif %} progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ (step_num * 16.6)|round|int }}%;"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Key Meta Details -->
+                                <div class="small text-secondary-subtle d-flex flex-column gap-2 mb-3">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <span><i class="bi bi-tools text-warning me-1"></i> Service:</span>
+                                        <strong class="text-white text-end text-truncate" style="max-width: 170px;">{{ b.service.name if b.service else 'Service Package' }}</strong>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <span><i class="bi bi-shop text-accent me-1"></i> Workshop:</span>
+                                        <span class="text-white text-end text-truncate" style="max-width: 170px;">{{ b.workshop.name if b.workshop else 'AutoAssist Workshop' }}</span>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <span><i class="bi bi-calendar-event text-info me-1"></i> Schedule:</span>
+                                        <span class="text-white">{{ b.booking_date }} ({{ b.preferred_time_slot or 'Std' }})</span>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <span><i class="bi bi-person-gear text-accent me-1"></i> Technician:</span>
+                                        <span class="text-white">
+                                            {% if b.assigned_mechanic %}
+                                                <span class="badge bg-dark-surface text-accent border border-saas px-2 py-0">
+                                                    {{ b.assigned_mechanic.name }}
+                                                </span>
+                                            {% else %}
+                                                <span class="text-secondary-subtle fst-italic">Awaiting</span>
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card Action Buttons -->
+                            <div class="pt-2 border-top d-flex gap-2" style="border-color: rgba(255,255,255,0.08) !important;">
+                                <a href="{{ url_for('customer.booking_details', booking_id=b.id) }}" class="btn btn-warning text-dark fw-bold btn-sm flex-grow-1 shadow-sm d-inline-flex align-items-center justify-content-center gap-1">
+                                    <i class="bi bi-activity"></i> Track Live Details &rarr;
+                                </a>
+                                <button type="button" class="btn btn-dark-surface btn-sm px-2 text-warning" onclick="switchSpotlightBooking('{{ b.id }}')" title="Focus this vehicle in the top tracker">
+                                    <i class="bi bi-broadcast"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="col-12 text-center py-5 text-secondary-subtle">
+                        <i class="bi bi-calendar-x fs-1 mb-2 d-block"></i>
+                        <p class="text-white fw-bold mb-1">No Active Service Bookings</p>
+                        <p class="text-secondary-subtle small mb-3">All your scheduled vehicle repairs and services have been completed.</p>
+                        <a href="{{ url_for('customer.new_booking') }}" class="btn btn-warning text-dark fw-bold btn-sm px-3">
+                            <i class="bi bi-calendar-plus me-1"></i> Book New Service
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- VIEW 2: DETAILED TABLE VIEW (Compact & Comprehensive)                      -->
+            <!-- ========================================================================= -->
+            <div id="services-table-container" style="display: none;">
+                <div class="card border-saas" style="background-color: #151F30;">
+                    <div class="card-header border-saas py-3 d-flex justify-content-between align-items-center" style="background-color: #0E1726;">
+                        <h5 class="card-title text-white mb-0 fw-bold d-flex align-items-center gap-2">
+                            <i class="bi bi-list-task text-accent"></i> All Active Service Bookings ({{ active_bookings|length }})
+                        </h5>
+                        <span class="text-secondary-subtle small">Click "Track Details" for logs, technician notes &amp; bills</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover mb-0 align-middle" style="background-color: #151F30;">
+                                <thead>
+                                    <tr class="text-secondary-subtle small text-uppercase" style="background-color: #0E1726; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                        <th class="ps-4 py-3">BOOKING #</th>
+                                        <th>VEHICLE</th>
+                                        <th>WORKSHOP</th>
+                                        <th>SERVICE</th>
+                                        <th>SCHEDULED</th>
+                                        <th>TECHNICIAN</th>
+                                        <th>STATUS</th>
+                                        <th class="text-end pe-4">ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="services-table-body">
+                                    {% for b in active_bookings %}
+                                    {% set st = (b.status or '')|lower %}
+                                    {% set cat = 'other' %}
+                                    {% if 'progress' in st %}{% set cat = 'progress' %}
+                                    {% elif 'assign' in st %}{% set cat = 'assigned' %}
+                                    {% elif 'confirm' in st or 'approv' in st or 'pend' in st %}{% set cat = 'confirmed' %}
+                                    {% endif %}
+                                    <tr class="border-bottom border-saas service-row-hover service-item-row" data-category="{{ cat }}" data-search="{{ b.id }} {{ b.vehicle.brand if b.vehicle else '' }} {{ b.vehicle.model if b.vehicle else '' }} {{ b.vehicle.registration_number if b.vehicle else '' }} {{ b.workshop.name if b.workshop else '' }} {{ b.status }}">
+                                        <td class="ps-4 py-3">
+                                            <a href="{{ url_for('customer.booking_details', booking_id=b.id) }}" class="fw-bold text-accent font-monospace text-decoration-none d-flex align-items-center gap-1">
+                                                #{{ b.id }}
+                                                <i class="bi bi-box-arrow-up-right small" style="font-size: 0.7rem;"></i>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-white">{{ b.vehicle.brand }} {{ b.vehicle.model if b.vehicle else '' }}</div>
+                                            <span class="badge px-2 py-0 font-monospace" style="background: rgba(245, 179, 1, 0.12); color: #F5B301; font-size: 0.72rem;">
+                                                {{ b.vehicle.registration_number if b.vehicle else '' }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="text-white small fw-semibold">{{ b.workshop.name if b.workshop else 'AutoAssist Workshop' }}</div>
+                                            <small class="text-secondary-subtle">{{ b.workshop.city if b.workshop and b.workshop.city else 'Main Center' }}</small>
+                                        </td>
+                                        <td>
+                                            <div class="text-white small">{{ b.service.name if b.service else 'Service Package' }}</div>
+                                            <small class="text-accent fw-bold font-monospace">Rs. {{ "%.2f"|format(b.final_amount or b.total_estimated_cost or (b.service.price if b.service else 0.0)) }}</small>
+                                        </td>
+                                        <td>
+                                            <div class="text-white small">{{ b.booking_date }}</div>
+                                            <small class="text-secondary-subtle">{{ b.preferred_time_slot or 'Standard' }}</small>
+                                        </td>
+                                        <td>
+                                            {% if b.assigned_mechanic %}
+                                                <span class="badge bg-dark-surface text-accent border border-saas px-2 py-1">
+                                                    <i class="bi bi-person-gear me-1"></i>{{ b.assigned_mechanic.name }}
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary bg-opacity-25 text-secondary-subtle px-2 py-1">
+                                                    Awaiting Assignment
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if 'confirm' in st or 'approv' in st %}
+                                                <span class="badge rounded-pill px-3 py-1 text-nowrap" style="background: #00d4ff; color: #000; font-weight: 600;">
+                                                    <i class="bi bi-check2-circle me-1"></i> Confirmed
+                                                </span>
+                                            {% elif 'assign' in st %}
+                                                <span class="badge rounded-pill px-3 py-1 text-nowrap" style="background: #2563eb; color: #fff; font-weight: 500;">
+                                                    <i class="bi bi-person-check me-1"></i> Tech Assigned
+                                                </span>
+                                            {% elif 'pend' in st %}
+                                                <span class="badge rounded-pill px-3 py-1 text-nowrap" style="background: #eab308; color: #000; font-weight: 600;">
+                                                    <i class="bi bi-clock me-1"></i> Pending Review
+                                                </span>
+                                            {% elif 'progress' in st %}
+                                                <span class="badge rounded-pill px-3 py-1 text-nowrap" style="background: #f59e0b; color: #000; font-weight: 600;">
+                                                    <i class="bi bi-gear-fill me-1"></i> In Progress
+                                                </span>
+                                            {% elif 'ready' in st %}
+                                                <span class="badge rounded-pill px-3 py-1 text-nowrap" style="background: #10b981; color: #000; font-weight: 600;">
+                                                    <i class="bi bi-check-circle me-1"></i> Ready for Delivery
+                                                </span>
+                                            {% else %}
+                                                <span class="badge rounded-pill px-3 py-1 bg-secondary text-capitalize">{{ b.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <a href="{{ url_for('customer.booking_details', booking_id=b.id) }}" class="btn btn-warning text-dark fw-bold btn-sm px-3 shadow-sm d-inline-flex align-items-center gap-1">
+                                                <i class="bi bi-activity"></i> Track Details &rarr;
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="8" class="text-center py-5 text-secondary-subtle">
+                                            <i class="bi bi-calendar-x fs-1 mb-2 d-block"></i>
+                                            <p class="text-white fw-bold mb-1">No Active Service Bookings</p>
+                                            <p class="text-secondary-subtle small mb-3">All your scheduled vehicle repairs and services have been completed.</p>
+                                            <a href="{{ url_for('customer.new_booking') }}" class="btn btn-warning text-dark fw-bold btn-sm px-3">
+                                                <i class="bi bi-calendar-plus me-1"></i> Book New Service
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- No search results placeholder -->
+            <div id="services-no-results" class="text-center py-5 rounded-3 mt-3" style="display: none; background-color: #121C2B; border: 1px dashed rgba(255,255,255,0.15);">
+                <i class="bi bi-search fs-2 text-secondary-subtle mb-2 d-block"></i>
+                <h6 class="text-white fw-bold mb-1">No matching active services found</h6>
+                <p class="text-secondary-subtle small mb-3">Try adjusting your search terms or filter selection.</p>
+                <button type="button" class="btn btn-dark-surface btn-sm" onclick="clearActiveServicesSearch()">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Search &amp; Filters
+                </button>
+            </div>
+
+            <!-- Customer Reassurance & Support Card -->
+            <div class="card border-0 mt-4 p-3 rounded-3" style="background: rgba(245, 179, 1, 0.05); border: 1px dashed rgba(245, 179, 1, 0.3) !important;">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="text-warning fs-3">
+                            <i class="bi bi-chat-heart"></i>
+                        </div>
+                        <div>
+                            <div class="text-white fw-bold small">Customer Service Guarantee</div>
+                            <div class="text-secondary-subtle small">Need to discuss specific repair instructions or add parts? Click <strong>"Track Live Details"</strong> to message your technician and review invoices in real-time.</div>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('customer.bookings') }}" class="btn btn-outline-warning btn-sm text-nowrap">
+                            <i class="bi bi-clock-history me-1"></i> Past Service History
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- PANEL 3: HISTORY (With View Details Buttons) -->
+        <div id="view-history" class="dashboard-content-panel" style="display: none;">
+            <div class="mb-3">
+                <button type="button" onclick="resetToInitialDashboard()" class="btn btn-dark-surface btn-sm d-inline-flex align-items-center">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </button>
+            </div>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="rounded-3 p-2 text-success" style="background: rgba(34, 197, 94, 0.1);">
+                    <i class="bi bi-clock-history fs-3"></i>
+                </div>
+                <div>
+                    <h3 class="text-white fw-bold mb-0">Service History</h3>
+                    <p class="text-secondary-subtle small mb-0">Completed service logs and archived inspection records</p>
+                </div>
+            </div>
+            <div class="card border-saas p-0" style="background-color: #151F30;">
+                {% if completed_bookings %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0 align-middle">
+                        <thead>
+                            <tr class="text-secondary-subtle small text-uppercase" style="background-color: #0E1726; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                <th class="ps-4 py-3">BOOKING ID</th>
+                                <th>VEHICLE</th>
+                                <th>SERVICE</th>
+                                <th>DATE</th>
+                                <th>STATUS</th>
+                                <th class="text-end pe-4">ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cb in completed_bookings %}
+                            <tr class="border-bottom border-saas">
+                                <td class="ps-4 fw-bold font-monospace text-accent">#{{ cb.id }}</td>
+                                <td class="text-white">{{ cb.vehicle.brand }} {{ cb.vehicle.model if cb.vehicle else '' }}</td>
+                                <td class="text-secondary-subtle">{{ cb.service.name if cb.service else 'Service' }}</td>
+                                <td class="text-secondary-subtle">{{ (cb.created_at|string)[:10] if cb.created_at else '' }}</td>
+                                <td><span class="badge bg-success">Completed</span></td>
+                                <td class="text-end pe-4">
+                                    <a href="{{ url_for('customer.booking_details', booking_id=cb.id) }}" class="btn btn-dark-surface btn-sm px-3">
+                                        <i class="bi bi-eye me-1"></i> Details
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-clock-history text-secondary-subtle fs-1 mb-2 d-block"></i>
+                    <p class="text-secondary-subtle mb-0">No past service records found.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- PANEL 4: WORKSHOP PROFILE -->
+        <div id="view-workshops" class="dashboard-content-panel" style="display: none;">
+            <div class="mb-3">
+                <button type="button" onclick="resetToInitialDashboard()" class="btn btn-dark-surface btn-sm d-inline-flex align-items-center">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </button>
+            </div>
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-2 text-info" style="background: rgba(56, 189, 248, 0.12);">
+                        <i class="bi bi-shop fs-3"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-white fw-bold mb-0">Certified Workshop Profiles</h3>
+                        <p class="text-secondary-subtle small mb-0">Accredited service centers, location addresses, customer ratings &amp; operating hours</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('customer.workshops') }}" class="btn btn-warning text-dark fw-bold btn-sm shadow-sm d-inline-flex align-items-center">
+                        <i class="bi bi-geo-alt-fill me-1"></i> Browse All Workshops
+                    </a>
+                </div>
+            </div>
+
+            <!-- Workshop Cards Grid -->
+            <div class="row g-4">
+                {% for w in workshops %}
+                <div class="col-md-6 col-xl-6">
+                    <div class="card h-100 border-saas p-4" style="background-color: #151F30;">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                    <h5 class="text-white fw-bold mb-0">{{ w.name }}</h5>
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-0" style="font-size: 0.72rem;">
+                                        <i class="bi bi-patch-check-fill me-1"></i>Verified Partner
+                                    </span>
+                                </div>
+                                <div class="text-secondary-subtle small">
+                                    <i class="bi bi-geo-alt text-danger me-1"></i>{{ w.city or 'Kerala' }}, India
+                                </div>
+                            </div>
+                            <span class="badge rounded-pill px-3 py-1 text-dark fw-bold" style="background-color: #F5B301;">
+                                <i class="bi bi-star-fill text-dark me-1"></i>{{ "%.1f"|format(w.avg_rating or 5.0) }}
+                            </span>
+                        </div>
+
+                        <p class="text-secondary-subtle small mb-3">
+                            {{ w.description or 'Complete automotive repair, maintenance, computer diagnostics, wheel balancing, and bodywork.' }}
+                        </p>
+
+                        <div class="p-3 rounded-3 mb-3 text-secondary-subtle small" style="background-color: #0E1726;">
+                            <div class="mb-1">
+                                <i class="bi bi-building text-accent me-2"></i><strong>Address:</strong> {{ w.address or (w.city ~ ', Kerala') }}
+                            </div>
+                            <div class="mb-1">
+                                <i class="bi bi-telephone-fill text-accent me-2"></i><strong>Phone:</strong> <span class="text-white">{{ w.phone }}</span>
+                            </div>
+                            <div>
+                                <i class="bi bi-clock-fill text-accent me-2"></i><strong>Hours:</strong> {{ w.opening_time or '09:00 AM' }} - {{ w.closing_time or '06:00 PM' }}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top border-saas">
+                            <a href="{{ url_for('customer.workshop_details', workshop_id=w.id) }}" class="btn btn-warning text-dark fw-bold btn-sm px-3 shadow-sm d-inline-flex align-items-center gap-1">
+                                <i class="bi bi-info-circle"></i> View Full Profile &rarr;
+                            </a>
+                            <a href="{{ url_for('customer.new_booking', workshop_id=w.id) }}" class="btn btn-dark-surface btn-sm px-3">
+                                <i class="bi bi-calendar2-check me-1"></i> Book Service
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-shop text-secondary-subtle fs-1 mb-2 d-block"></i>
+                    <p class="text-secondary-subtle mb-0">No workshops available at the moment.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- PANEL 5: INVOICES -->
+        <div id="view-invoices" class="dashboard-content-panel" style="display: none;">
+            <div class="mb-3">
+                <button type="button" onclick="resetToInitialDashboard()" class="btn btn-dark-surface btn-sm d-inline-flex align-items-center">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </button>
+            </div>
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-2 text-primary" style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.25);">
+                        <i class="bi bi-receipt fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h3 class="text-white fw-bold mb-0">Invoices &amp; Billing</h3>
+                            <span class="badge bg-primary bg-opacity-20 text-info border border-info border-opacity-30 px-2 py-0">
+                                {{ invoices|length }} Total
+                            </span>
+                        </div>
+                        <p class="text-secondary-subtle small mb-0">Official service bills, itemized breakdowns, verified receipts, and payment status</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('customer.invoices') }}" class="btn btn-warning text-dark fw-bold btn-sm shadow-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-receipt-cutoff"></i> Full Invoices Hub &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <div class="card border-saas" style="background-color: #151F30;">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0 align-middle" style="background-color: #151F30;">
+                            <thead>
+                                <tr class="text-secondary-subtle small text-uppercase" style="background-color: #0E1726; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                    <th class="ps-4 py-3">INVOICE #</th>
+                                    <th>WORKSHOP</th>
+                                    <th>VEHICLE</th>
+                                    <th>ISSUED DATE</th>
+                                    <th>ITEMS</th>
+                                    <th>GRAND TOTAL</th>
+                                    <th>PAID / STATUS</th>
+                                    <th class="text-end pe-4">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inv in invoices %}
+                                <tr class="border-bottom border-saas">
+                                    <td class="ps-4 py-3">
+                                        <div class="fw-bold font-monospace text-accent">{{ inv.invoice_number }}</div>
+                                        {% if inv.booking_id %}
+                                        <small class="text-secondary-subtle">Booking #{{ inv.booking_id }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="text-white fw-semibold small">{{ inv.workshop_name or 'Certified Workshop' }}</div>
+                                        <small class="text-secondary-subtle">{{ inv.workshop_phone or 'Verified Partner' }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="text-white small fw-medium">{{ inv.brand or '' }} {{ inv.vehicle_model or 'Vehicle' }}</div>
+                                        <span class="badge px-2 py-0 font-monospace" style="background: rgba(245, 179, 1, 0.12); color: #F5B301; font-size: 0.72rem;">
+                                            {{ inv.registration_number or 'Auto' }}
+                                        </span>
+                                    </td>
+                                    <td class="text-secondary-subtle small">
+                                        {{ (inv.issued_at|string)[:10] if inv.issued_at else ((inv.booking_date|string)[:10] if inv.booking_date else 'Recent') }}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary bg-opacity-50 text-light px-2 py-1">
+                                            {{ inv.items_count or 1 }} item{% if (inv.items_count or 1) > 1 %}s{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-white fs-6">
+                                            Rs. {{ "%.2f"|format(inv.grand_total or 0.0) }}
+                                        </div>
+                                        {% if inv.tax_amount and inv.tax_amount > 0 %}
+                                        <div class="text-secondary-subtle" style="font-size: 0.7rem;">Incl. ₹{{ "%.2f"|format(inv.tax_amount) }} tax</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if inv.status == 'paid' %}
+                                            <span class="badge bg-success bg-opacity-20 text-success border border-success border-opacity-40 px-2 py-1">
+                                                <i class="bi bi-check-circle-fill me-1"></i> PAID
+                                            </span>
+                                            <div class="text-success small fw-semibold mt-1" style="font-size: 0.72rem;">
+                                                Settled: ₹{{ "%.2f"|format(inv.paid_amount or inv.grand_total or 0.0) }}
+                                            </div>
+                                        {% elif inv.status == 'partially_paid' %}
+                                            <span class="badge bg-info bg-opacity-20 text-info border border-info border-opacity-40 px-2 py-1">
+                                                <i class="bi bi-clock-history me-1"></i> PARTIAL
+                                            </span>
+                                            <div class="text-warning small mt-1" style="font-size: 0.72rem;">
+                                                Due: ₹{{ "%.2f"|format(inv.balance_due or 0.0) }}
+                                            </div>
+                                        {% else %}
+                                            <span class="badge bg-warning bg-opacity-20 text-warning border border-warning border-opacity-40 px-2 py-1">
+                                                <i class="bi bi-exclamation-circle me-1"></i> PAYMENT DUE
+                                            </span>
+                                            <div class="text-danger small mt-1" style="font-size: 0.72rem;">
+                                                Due: ₹{{ "%.2f"|format(inv.balance_due or inv.grand_total or 0.0) }}
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex justify-content-end align-items-center gap-2">
+                                            <a href="{{ url_for('customer.invoice_details', invoice_id=inv.id) }}" class="btn btn-dark-surface btn-sm px-3 d-inline-flex align-items-center gap-1">
+                                                <i class="bi bi-eye"></i> View Invoice
+                                            </a>
+                                            {% if inv.status != 'paid' %}
+                                            <a href="{{ url_for('customer.invoice_details', invoice_id=inv.id) }}" class="btn btn-warning text-dark fw-bold btn-sm px-3 shadow-sm d-inline-flex align-items-center gap-1">
+                                                <i class="bi bi-credit-card-2-front"></i> Pay Now
+                                            </a>
+                                            {% else %}
+                                            <a href="{{ url_for('customer.print_invoice', invoice_id=inv.id) }}" target="_blank" class="btn btn-outline-secondary btn-sm px-2" title="Print Official Receipt">
+                                                <i class="bi bi-printer"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-5 text-secondary-subtle">
+                                        <i class="bi bi-receipt-cutoff fs-1 mb-2 d-block"></i>
+                                        <p class="text-white fw-bold mb-1">No Invoices Found</p>
+                                        <p class="text-secondary-subtle small mb-0">Invoices will appear here once certified workshops complete vehicle service stages.</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 6: DUE PAYMENTS -->
+        <div id="view-due-payments" class="dashboard-content-panel" style="display: none;">
+            <div class="mb-3">
+                <button type="button" onclick="resetToInitialDashboard()" class="btn btn-dark-surface btn-sm d-inline-flex align-items-center">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </button>
+            </div>
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-2 text-danger" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.25);">
+                        <i class="bi bi-exclamation-circle-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h3 class="text-white fw-bold mb-0">Due Payments</h3>
+                            <span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-30 px-2 py-0">
+                                {{ pending_invoices|length }} Unpaid
+                            </span>
+                        </div>
+                        <p class="text-secondary-subtle small mb-0">Pending service balances requiring settlement</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card border-saas" style="background-color: #151F30;">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0 align-middle" style="background-color: #151F30;">
+                            <thead>
+                                <tr class="text-secondary-subtle small text-uppercase" style="background-color: #0E1726; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                    <th class="ps-4 py-3">INVOICE #</th>
+                                    <th>WORKSHOP</th>
+                                    <th>VEHICLE</th>
+                                    <th>AMOUNT DUE</th>
+                                    <th>STATUS</th>
+                                    <th class="text-end pe-4">PAY ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inv in pending_invoices %}
+                                <tr class="border-bottom border-saas">
+                                    <td class="ps-4 py-3">
+                                        <div class="fw-bold font-monospace text-accent">{{ inv.invoice_number }}</div>
+                                        {% if inv.booking_id %}<small class="text-secondary-subtle">Booking #{{ inv.booking_id }}</small>{% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="text-white small fw-semibold">{{ inv.workshop_name or 'Certified Workshop' }}</div>
+                                        <small class="text-secondary-subtle">{{ inv.workshop_phone or '' }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="text-white small">{{ inv.brand or '' }} {{ inv.vehicle_model or 'Vehicle' }}</div>
+                                        <span class="badge px-2 py-0 font-monospace" style="background: rgba(245, 179, 1, 0.12); color: #F5B301; font-size: 0.72rem;">
+                                            {{ inv.registration_number or '' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-danger fs-6">
+                                            Rs. {{ "%.2f"|format(inv.balance_due or inv.grand_total or 0.0) }}
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-30 px-2 py-1">UNPAID</span></td>
+                                    <td class="text-end pe-4">
+                                        <a href="{{ url_for('customer.invoice_details', invoice_id=inv.id) }}" class="btn btn-warning text-dark fw-bold btn-sm px-3 shadow-sm d-inline-flex align-items-center gap-1">
+                                            <i class="bi bi-credit-card-2-front"></i> Pay Now &rarr;
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-secondary-subtle">
+                                        <i class="bi bi-shield-check text-success fs-1 mb-2 d-block"></i>
+                                        <p class="text-white fw-bold mb-1">No Pending Payments</p>
+                                        <p class="text-secondary-subtle small mb-0">All your vehicle service bills are settled and up to date!</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 7: ROADSIDE ASSISTANCE (SOS) -->
+        <div id="view-roadside" class="dashboard-content-panel" style="display: none;">
+            <div class="mb-3">
+                <button type="button" onclick="resetToInitialDashboard()" class="btn btn-dark-surface btn-sm d-inline-flex align-items-center">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </button>
+            </div>
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-2 text-danger" style="background: rgba(239, 68, 68, 0.12);">
+                        <i class="bi bi-geo-alt-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-white fw-bold mb-0">24/7 Roadside Assistance (SOS)</h3>
+                        <p class="text-secondary-subtle small mb-0">Emergency breakdown dispatch, towing support, battery jump-start, and on-site repair</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('customer.roadside_list') }}" class="btn btn-dark-surface btn-sm d-inline-flex align-items-center">
+                        <i class="bi bi-list-ul me-1"></i> View All Calls
+                    </a>
+                    <a href="{{ url_for('customer.new_roadside') }}" class="btn btn-danger text-white fw-bold btn-sm shadow-sm d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Request Emergency SOS
+                    </a>
+                </div>
+            </div>
+
+            <!-- Roadside Requests Table -->
+            <div class="card border-saas" style="background-color: #151F30;">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0 align-middle">
+                            <thead>
+                                <tr class="text-secondary-subtle small text-uppercase" style="background-color: #0E1726; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                    <th class="ps-4 py-3">REQ ID / VEHICLE</th>
+                                    <th>LOCATION</th>
+                                    <th>ISSUE DETAILS</th>
+                                    <th>ASSIGNED WORKSHOP</th>
+                                    <th>STATUS</th>
+                                    <th class="text-end pe-4">ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in roadside_requests %}
+                                <tr class="border-bottom border-saas">
+                                    <td class="ps-4 py-3">
+                                        <div class="fw-bold text-white">#SOS-{{ req.id }}</div>
+                                        <small class="text-secondary-subtle">{{ req.brand or '' }} {{ req.vehicle_model or '' }} ({{ req.registration_number or 'Unregistered' }})</small>
+                                    </td>
+                                    <td>
+                                        <div class="small text-white"><i class="bi bi-geo-alt text-danger me-1"></i>{{ req.location_address }}</div>
+                                        <small class="text-secondary-subtle">Phone: {{ req.contact_phone }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="small text-white">{{ req.issue_description[:60] }}{% if req.issue_description|length > 60 %}...{% endif %}</span>
+                                    </td>
+                                    <td>
+                                        <div class="small fw-semibold text-white">{{ req.workshop_name or 'AutoAssist Emergency Center' }}</div>
+                                        {% if req.mechanic_name %}
+                                        <small class="text-accent"><i class="bi bi-person-badge me-1"></i>{{ req.mechanic_name }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if req.status == 'requested' %}
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Requested</span>
+                                        {% elif req.status == 'accepted' %}
+                                            <span class="badge bg-info text-dark"><i class="bi bi-check2-circle me-1"></i>Accepted</span>
+                                        {% elif req.status in ('mechanic_assigned', 'on_the_way') %}
+                                            <span class="badge bg-primary"><i class="bi bi-truck me-1"></i>On The Way</span>
+                                        {% elif req.status == 'arrived' %}
+                                            <span class="badge bg-info"><i class="bi bi-geo-fill me-1"></i>Arrived</span>
+                                        {% elif req.status == 'in_progress' %}
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-tools me-1"></i>In Progress</span>
+                                        {% elif req.status == 'completed' %}
+                                            <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Resolved</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ req.status|title }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a href="{{ url_for('customer.roadside_details', request_id=req.id) }}" class="btn btn-sm btn-dark-surface">
+                                            Track SOS &rarr;
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-5">
+                                        <i class="bi bi-shield-check text-success fs-1 mb-2 d-block"></i>
+                                        <p class="text-white fw-bold mb-1">No Active Roadside Emergencies</p>
+                                        <p class="text-secondary-subtle small mb-3">If stranded on the road, request rapid on-site assistance immediately.</p>
+                                        <a href="{{ url_for('customer.new_roadside') }}" class="btn btn-danger btn-sm px-3">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Request Emergency Assistance
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 8: MAINTENANCE REMINDERS -->
+        <div id="view-reminders" class="dashboard-content-panel" style="display: none;">
+            <div class="mb-3">
+                <button type="button" onclick="resetToInitialDashboard()" class="btn btn-dark-surface btn-sm d-inline-flex align-items-center">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </button>
+            </div>
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-2 text-accent" style="background: rgba(245, 179, 1, 0.12);">
+                        <i class="bi bi-alarm fs-3"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-white fw-bold mb-0">Vehicle Maintenance Reminders</h3>
+                        <p class="text-secondary-subtle small mb-0">Scheduled service intervals, oil changes, insurance and pollution renewals</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('customer.maintenance_reminders') }}" class="btn btn-dark-surface btn-sm d-inline-flex align-items-center">
+                        <i class="bi bi-calendar3 me-1"></i> Full Calendar View
+                    </a>
+                    <a href="{{ url_for('customer.new_reminder') }}" class="btn btn-warning text-dark fw-bold btn-sm shadow-sm d-inline-flex align-items-center">
+                        <i class="bi bi-plus-circle-fill me-1"></i> Set New Reminder
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick stats strip inside panel -->
+            <div class="row g-3 mb-4">
+                <div class="col-4">
+                    <div class="card p-3 border-saas" style="background-color: #0E1726;">
+                        <div class="text-secondary-subtle small text-uppercase fw-semibold">Upcoming</div>
+                        <div class="fs-4 fw-bold text-accent">{{ reminder_stats.upcoming }}</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card p-3 border-saas" style="background-color: #0E1726;">
+                        <div class="text-secondary-subtle small text-uppercase fw-semibold">Due Today</div>
+                        <div class="fs-4 fw-bold text-warning">{{ reminder_stats.due_today }}</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card p-3 border-saas" style="background-color: #0E1726;">
+                        <div class="text-secondary-subtle small text-uppercase fw-semibold">Overdue</div>
+                        <div class="fs-4 fw-bold text-danger">{{ reminder_stats.overdue }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reminders Table -->
+            <div class="card border-saas" style="background-color: #151F30;">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0 align-middle">
+                            <thead>
+                                <tr class="text-secondary-subtle small text-uppercase" style="background-color: #0E1726; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                    <th class="ps-4 py-3">TITLE &amp; VEHICLE</th>
+                                    <th>DUE DATE</th>
+                                    <th>STATUS</th>
+                                    <th>INTERVAL</th>
+                                    <th class="text-end pe-4">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for rem in reminders %}
+                                <tr class="border-bottom border-saas">
+                                    <td class="ps-4 py-3">
+                                        <div class="fw-bold text-white d-flex align-items-center gap-2">
+                                            <i class="bi {{ rem.icon_class or 'bi-alarm' }} text-accent"></i>
+                                            {{ rem.title }}
+                                        </div>
+                                        <small class="text-secondary-subtle">{{ rem.brand }} {{ rem.model }} ({{ rem.registration_number }})</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-white">{{ rem.due_date }}</div>
+                                        {% if rem.days_diff is not none %}
+                                            {% if rem.days_diff < 0 %}
+                                                <small class="text-danger fw-bold">{{ -rem.days_diff }} days overdue</small>
+                                            {% elif rem.days_diff == 0 %}
+                                                <small class="text-warning fw-bold">Due today!</small>
+                                            {% else %}
+                                                <small class="text-success">In {{ rem.days_diff }} days</small>
+                                            {% endif %}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if rem.computed_status == 'overdue' %}
+                                            <span class="badge bg-danger">Overdue</span>
+                                        {% elif rem.computed_status == 'due_today' %}
+                                            <span class="badge bg-warning text-dark">Due Today</span>
+                                        {% elif rem.computed_status == 'upcoming' %}
+                                            <span class="badge bg-info text-dark">Upcoming</span>
+                                        {% elif rem.computed_status == 'completed' %}
+                                            <span class="badge bg-success">Completed</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ rem.status|title }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="text-secondary-subtle small">
+                                            {% if rem.interval_months %}Every {{ rem.interval_months }} mos{% else %}One-off{% endif %}
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex justify-content-end gap-1">
+                                            {% if rem.computed_status != 'completed' %}
+                                            <form method="POST" action="{{ url_for('customer.complete_reminder', reminder_id=rem.id) }}" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-success" title="Mark Done">
+                                                    <i class="bi bi-check2"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                            <a href="{{ url_for('customer.edit_reminder', reminder_id=rem.id) }}" class="btn btn-sm btn-dark-surface" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5">
+                                        <i class="bi bi-alarm text-secondary-subtle fs-1 mb-2 d-block"></i>
+                                        <p class="text-white fw-bold mb-1">No Maintenance Reminders Set</p>
+                                        <p class="text-secondary-subtle small mb-3">Set service, tyre rotation, oil check, and insurance expiry alerts for your vehicles.</p>
+                                        <a href="{{ url_for('customer.new_reminder') }}" class="btn btn-warning text-dark fw-bold btn-sm px-3">
+                                            <i class="bi bi-plus-circle-fill me-1"></i> Add First Reminder
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- JavaScript for Tab Switching and Back-To-Dashboard -->
+<script>
+function switchDashboardTab(tabName) {
+    const targetPanel = document.getElementById('view-' + tabName);
+    const targetCard = document.getElementById('tab-btn-' + tabName);
+    const placeholder = document.getElementById('no-tab-selected-placeholder');
+
+    // If this tab is already active and open, clicking it toggles it closed
+    if (targetPanel && targetPanel.style.display === 'block') {
+        resetToInitialDashboard();
+        return;
+    }
+
+    // Hide all detail panels
+    const panels = document.querySelectorAll('.dashboard-content-panel');
+    panels.forEach(p => p.style.display = 'none');
+
+    // Remove active class from all cards
+    const cards = document.querySelectorAll('#dashboard-tab-cards .card');
+    cards.forEach(c => c.classList.remove('tab-card-active'));
+
+    // Hide default placeholder
+    if (placeholder) {
+        placeholder.style.display = 'none';
+    }
+
+    // Highlight selected card
+    if (targetCard) {
+        targetCard.classList.add('tab-card-active');
+    }
+
+    // Show target panel
+    if (targetPanel) {
+        targetPanel.style.display = 'block';
+        window.scrollTo({ top: targetPanel.offsetTop - 80, behavior: 'smooth' });
+    }
+}
+
+function resetToInitialDashboard() {
+    // Hide all tab panels
+    const panels = document.querySelectorAll('.dashboard-content-panel');
+    panels.forEach(p => p.style.display = 'none');
+
+    // Remove active styling from all tab cards
+    const cards = document.querySelectorAll('#dashboard-tab-cards .card');
+    cards.forEach(c => c.classList.remove('tab-card-active'));
+
+    // Show default placeholder
+    const placeholder = document.getElementById('no-tab-selected-placeholder');
+    if (placeholder) {
+        placeholder.style.display = 'block';
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Global hook for navbar dashboard button
+window.showDashboardOverview = resetToInitialDashboard;
+
+// Check URL hash if specified (e.g. #services, #invoices)
+document.addEventListener('DOMContentLoaded', function() {
+    const hash = window.location.hash.replace('#', '');
+    if (hash && document.getElementById('view-' + hash)) {
+        switchDashboardTab(hash);
+    }
+});
+
+// Customer Portal - Active Services Tracker Helpers
+let activeServicesCurrentFilter = 'all';
+
+function switchSpotlightBooking(bookingId) {
+    const allSpotlights = document.querySelectorAll('.spotlight-vehicle-view');
+    allSpotlights.forEach(el => el.style.display = 'none');
+    
+    const target = document.getElementById('spotlight-card-' + bookingId);
+    if (target) {
+        target.style.display = 'block';
+    }
+    
+    // Also update select dropdown if present
+    const selector = document.getElementById('spotlightVehicleSelector');
+    if (selector && selector.value !== String(bookingId)) {
+        selector.value = bookingId;
+    }
+
+    // Scroll gently to spotlight banner
+    const panel = document.getElementById('view-services');
+    if (panel) {
+        window.scrollTo({ top: panel.offsetTop - 80, behavior: 'smooth' });
+    }
+}
+
+function toggleActiveServicesView(mode) {
+    const cardsContainer = document.getElementById('services-cards-container');
+    const tableContainer = document.getElementById('services-table-container');
+    const btnCards = document.getElementById('btn-view-cards');
+    const btnTable = document.getElementById('btn-view-table');
+
+    if (mode === 'cards') {
+        if (cardsContainer) cardsContainer.style.display = 'block';
+        if (tableContainer) tableContainer.style.display = 'none';
+        if (btnCards) btnCards.classList.add('active');
+        if (btnTable) btnTable.classList.remove('active');
+    } else {
+        if (cardsContainer) cardsContainer.style.display = 'none';
+        if (tableContainer) tableContainer.style.display = 'block';
+        if (btnCards) btnCards.classList.remove('active');
+        if (btnTable) btnTable.classList.add('active');
+    }
+}
+
+function filterActiveServices(filterCat, btnElement) {
+    activeServicesCurrentFilter = filterCat;
+    
+    // Update chip active classes
+    const chipBtns = document.querySelectorAll('.filter-chip-btn');
+    chipBtns.forEach(btn => btn.classList.remove('active'));
+    if (btnElement) {
+        btnElement.classList.add('active');
+    }
+
+    applyActiveServicesFilterAndSearch();
+}
+
+function searchActiveServices(query) {
+    applyActiveServicesFilterAndSearch();
+}
+
+function clearActiveServicesSearch() {
+    const searchInput = document.getElementById('activeServicesSearch');
+    if (searchInput) searchInput.value = '';
+    
+    // Reset to 'all' filter
+    activeServicesCurrentFilter = 'all';
+    const chipBtns = document.querySelectorAll('.filter-chip-btn');
+    chipBtns.forEach(btn => {
+        if (btn.getAttribute('data-filter') === 'all') {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+
+    applyActiveServicesFilterAndSearch();
+}
+
+function applyActiveServicesFilterAndSearch() {
+    const searchInput = document.getElementById('activeServicesSearch');
+    const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    
+    const cardItems = document.querySelectorAll('.service-item-card');
+    const rowItems = document.querySelectorAll('.service-item-row');
+    const noResults = document.getElementById('services-no-results');
+
+    let visibleCount = 0;
+
+    // Filter cards
+    cardItems.forEach(card => {
+        const cat = card.getAttribute('data-category');
+        const text = (card.getAttribute('data-search') || '').toLowerCase();
+        
+        const matchesCategory = (activeServicesCurrentFilter === 'all') || (cat === activeServicesCurrentFilter);
+        const matchesSearch = (!query) || text.includes(query);
+
+        if (matchesCategory && matchesSearch) {
+            card.style.display = '';
+            visibleCount++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    // Filter table rows
+    rowItems.forEach(row => {
+        const cat = row.getAttribute('data-category');
+        const text = (row.getAttribute('data-search') || '').toLowerCase();
+        
+        const matchesCategory = (activeServicesCurrentFilter === 'all') || (cat === activeServicesCurrentFilter);
+        const matchesSearch = (!query) || text.includes(query);
+
+        if (matchesCategory && matchesSearch) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    if (noResults) {
+        if (visibleCount === 0 && (query || activeServicesCurrentFilter !== 'all')) {
+            noResults.style.display = 'block';
+        } else {
+            noResults.style.display = 'none';
+        }
+    }
+}
+
+</script>
+{% endblock %}

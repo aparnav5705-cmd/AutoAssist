@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Emergency Roadside Assistance – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('customer.dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('customer.roadside_list') }}">Roadside</a></li>
+                    <li class="breadcrumb-item active">Emergency Request</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-sm border-top border-4 border-danger">
+                <div class="card-header bg-danger text-white p-3">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i>Emergency Roadside Assistance</h4>
+                    <p class="small mb-0 text-white-50">Stranded, flat tyre, dead battery, or mechanical breakdown? Immediate certified assistance dispatch.</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('customer.new_roadside') }}">
+                        <!-- Workshop Selection -->
+                        <div class="mb-3">
+                            <label for="workshop_id" class="form-label fw-bold">Select Nearby Service Center <span class="text-danger">*</span></label>
+                            <select class="form-select" id="workshop_id" name="workshop_id" required>
+                                <option value="" disabled selected>Choose nearest emergency workshop...</option>
+                                {% for ws in workshops %}
+                                <option value="{{ ws.id }}">
+                                    {{ ws.name }} – {{ ws.city }}, {{ ws.state }} (Hotline: {{ ws.phone }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Vehicle Selection -->
+                        <div class="mb-3">
+                            <label for="vehicle_id" class="form-label fw-bold">Select Stranded Vehicle</label>
+                            <select class="form-select" id="vehicle_id" name="vehicle_id">
+                                <option value="">Choose vehicle from your garage (optional)...</option>
+                                {% for v in vehicles %}
+                                <option value="{{ v.id }}">
+                                    [{{ v.vehicle_type or 'Car' }}] {{ v.brand }} {{ v.model }} (Plate: {{ v.registration_number }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Practical Location Details -->
+                        <div class="mb-3">
+                            <label for="location_address" class="form-label fw-bold">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>Breakdown Location & Landmark <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control" id="location_address" name="location_address" rows="3" required
+                                      placeholder="e.g. Highway 101 Northbound near Exit 45, next to Shell Gas Station, parked on the hard shoulder..."></textarea>
+                            <div class="form-text">Provide exact street, highway mile marker, cross street, or prominent landmark for the response technician.</div>
+                        </div>
+
+                        <!-- Issue Description -->
+                        <div class="mb-3">
+                            <label for="issue_description" class="form-label fw-bold">
+                                Issue Description / Symptom <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select mb-2" onchange="document.getElementById('issue_description').value = this.value;">
+                                <option value="">-- Quick Select Emergency Issue --</option>
+                                <option value="Flat Tyre – Spare wheel available in boot, jack assistance needed">Flat Tyre (Spare wheel available)</option>
+                                <option value="Flat Tyre – No spare tyre, puncture repair or towing required">Flat Tyre (No spare wheel)</option>
+                                <option value="Dead Battery – Engine clicks, jump-start or booster required">Dead Battery / Jump-Start</option>
+                                <option value="Engine Overheating – Steam from bonnet, coolant leak observed">Engine Overheating / Coolant Leak</option>
+                                <option value="Lockout / Keys Locked Inside Vehicle">Keys Locked Inside Vehicle</option>
+                                <option value="Out of Fuel – Stranded, fuel delivery needed">Emergency Fuel Run Out</option>
+                                <option value="Electrical / Powertrain Sudden Cutoff – Vehicle will not start">Total Powertrain / Electrical Failure</option>
+                            </select>
+                            <textarea class="form-control" id="issue_description" name="issue_description" rows="3" required
+                                      placeholder="Describe what happened, any unusual noises, leaks, warning lights on dashboard..."></textarea>
+                        </div>
+
+                        <!-- Direct Contact Phone -->
+                        <div class="mb-3">
+                            <label for="contact_phone" class="form-label fw-bold">
+                                <i class="bi bi-telephone-fill text-success me-1"></i>Driver Contact Phone <span class="text-danger">*</span>
+                            </label>
+                            <input type="tel" class="form-control" id="contact_phone" name="contact_phone" 
+                                   value="{{ profile.phone if profile else '' }}" required
+                                   placeholder="Active mobile number the technician can call directly">
+                        </div>
+
+                        <!-- Additional Notes -->
+                        <div class="mb-4">
+                            <label for="notes" class="form-label fw-bold">Safety / Towing Notes</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="2" 
+                                      placeholder="e.g. Hazards on, occupants waiting inside safe diner nearby, low clearance vehicle..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('customer.roadside_list') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger px-4 fw-bold">
+                                <i class="bi bi-send-fill me-1"></i> Dispatch Roadside Assistance
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

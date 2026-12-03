@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings &amp; Service Status – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="py-4" style="background-color: #0B1120; min-height: calc(100vh - 140px);">
+    <div class="container-fluid px-lg-4">
+
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <h3 class="text-white fw-bold mb-1">My Service Bookings</h3>
+                <p class="text-secondary-subtle small mb-0">Track real-time repair progress and view your booking history.</p>
+            </div>
+            <a href="{{ url_for('customer.new_booking') }}" class="btn btn-gold btn-sm shadow-sm">
+                <i class="bi bi-calendar-plus me-1"></i> Book New Service
+            </a>
+        </div>
+
+        <div class="card border-saas" style="background-color: #151F30;">
+            <div class="card-body p-0">
+                {% if bookings %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0 align-middle" style="background-color: #151F30;">
+                        <thead>
+                            <tr class="text-secondary-subtle small text-uppercase border-bottom border-saas" style="background-color: #0E1726;">
+                                <th class="ps-4 py-3">Booking ID</th>
+                                <th>Workshop</th>
+                                <th>Vehicle</th>
+                                <th>Service Package</th>
+                                <th>Booking Date</th>
+                                <th>Assigned Mechanic</th>
+                                <th>Current Status</th>
+                                <th>Estimated Cost</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in bookings %}
+                            <tr class="border-bottom border-saas">
+                                <td class="ps-4 fw-bold text-accent">
+                                    <a href="{{ url_for('customer.booking_details', booking_id=b.id) }}" class="text-accent text-decoration-none">#{{ b.id }}</a>
+                                    <div class="text-secondary-subtle" style="font-size: 0.72rem;">{{ b.booking_number or '' }}</div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-white">
+                                        <i class="bi bi-shop text-accent me-1"></i>{{ b.workshop_name or (b.workshop.name if b.workshop else 'Workshop') }}
+                                    </div>
+                                    {% if b.workshop_city or (b.workshop and b.workshop.city) %}
+                                        <div class="text-secondary-subtle small font-normal">({{ b.workshop_city or b.workshop.city }})</div>
+                                    {% elif b.workshop_address or (b.workshop and b.workshop.address) %}
+                                        <div class="text-secondary-subtle small font-normal">({{ b.workshop_address or b.workshop.address }})</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-white">{{ b.brand or (b.vehicle.brand if b.vehicle else '') }} {{ b.vehicle_model or (b.vehicle.model if b.vehicle else '') }}</div>
+                                    <div class="badge bg-dark-surface text-accent border border-saas" style="font-size: 0.72rem;">
+                                        {{ b.registration_number or (b.vehicle.registration_number if b.vehicle else '') }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-white">{{ b.service_name or (b.service.name if b.service else 'Service Package') }}</div>
+                                </td>
+                                <td>
+                                    <div class="text-white small fw-medium">{{ b.booking_date }}</div>
+                                    <div class="text-secondary-subtle" style="font-size: 0.72rem;">{{ b.preferred_time_slot or 'Standard' }}</div>
+                                </td>
+                                <td>
+                                    {% if b.assigned_mechanic_name or (b.mechanic and b.mechanic.name) %}
+                                        <span class="badge bg-dark-surface text-accent border border-saas">
+                                            <i class="bi bi-person-gear me-1"></i>{{ b.assigned_mechanic_name or b.mechanic.name }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-secondary-subtle small">Awaiting Assignment</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if b.status and b.status.lower() == 'pending' %}
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending</span>
+                                    {% elif b.status and b.status.lower() in ('approved', 'confirmed') %}
+                                        <span class="badge bg-info text-dark"><i class="bi bi-check2 me-1"></i>Confirmed</span>
+                                    {% elif b.status and b.status.lower() == 'assigned' %}
+                                        <span class="badge bg-primary"><i class="bi bi-person-check me-1"></i>Assigned</span>
+                                    {% elif b.status and b.status.lower() in ('in progress', 'in_progress') %}
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-gear-wide-connected me-1"></i>In Progress</span>
+                                    {% elif b.status and b.status.lower() == 'completed' %}
+                                        <span class="badge bg-primary text-white"><i class="bi bi-clock-history me-1"></i>Completed — Awaiting Review</span>
+                                    {% elif b.status and b.status.lower() in ('ready_for_pickup', 'ready for pickup', 'ready_for_delivery', 'ready for delivery') %}
+                                        <span class="badge bg-info text-dark"><i class="bi bi-box-seam me-1"></i>Ready for Pickup</span>
+                                    {% elif b.status and b.status.lower() == 'closed' %}
+                                        <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Closed</span>
+                                    {% elif b.status and b.status.lower() in ('rejected', 'cancelled') %}
+                                        <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>{{ b.status|title }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ b.status|title if b.status else '' }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-bold text-accent">
+                                    ₹{{ "%.2f"|format(b.final_amount or b.total_estimated_cost or (b.service.price if b.service else 0.0)) }}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-1 flex-wrap align-items-center">
+                                        {% if b.invoice_id %}
+                                            <a href="{{ url_for('customer.invoice_details', invoice_id=b.invoice_id) }}" class="btn btn-sm btn-outline-info">
+                                                <i class="bi bi-receipt me-1"></i> View Invoice
+                                            </a>
+                                            {% if b.invoice_status != 'paid' %}
+                                            <a href="{{ url_for('customer.invoice_details', invoice_id=b.invoice_id) }}" class="btn btn-sm btn-success fw-semibold">
+                                                <i class="bi bi-credit-card me-1"></i> Make Payment
+                                            </a>
+                                            {% else %}
+                                            <span class="badge bg-success text-white" style="font-size: 0.72rem;">
+                                                <i class="bi bi-check-circle-fill me-1"></i> PAID
+                                            </span>
+                                            {% endif %}
+                                        {% endif %}
+                                        <a href="{{ url_for('customer.booking_details', booking_id=b.id) }}" class="btn btn-sm btn-dark-surface">
+                                            <i class="bi bi-eye me-1"></i> Details
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-3">
+                        <i class="bi bi-calendar-x text-secondary-subtle" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="text-white">No Booking Requests Found</h5>
+                    <p class="text-secondary-subtle small mb-3">You haven't requested any vehicle service bookings yet.</p>
+                    <a href="{{ url_for('customer.new_booking') }}" class="btn btn-gold shadow-sm">
+                        <i class="bi bi-calendar-plus me-1"></i> Book Your First Service
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

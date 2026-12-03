@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Pickup & Drop #{{ req.id }} – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.pickup_drop_list') }}">Pickup & Drop</a></li>
+            <li class="breadcrumb-item active">Request #{{ req.id }}</li>
+        </ol>
+    </nav>
+
+    <!-- Header & Progress Card -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <div>
+                    <span class="badge {{ req.progress.badge_class }} fs-6 px-3 py-2 mb-2">
+                        {{ req.progress.label }}
+                    </span>
+                    <h2 class="fw-bold mb-1">Pickup & Drop Request #{{ req.id }}</h2>
+                    <p class="text-muted mb-0">
+                        Scope: <strong>{{ req.request_type.title() }}</strong> | Submitted: {{ req.created_at }}
+                    </p>
+                </div>
+                <div>
+                    {% if req.status not in ('delivered', 'cancelled') %}
+                    <form method="POST" action="{{ url_for('customer.cancel_pickup_drop', request_id=req.id) }}"
+                          onsubmit="return confirm('Are you sure you want to cancel this pickup & drop request?');" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-x-circle me-1"></i> Cancel Request
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Milestone Progress Bar -->
+            <div class="bg-light p-3 rounded">
+                <div class="d-flex justify-content-between text-muted small fw-bold mb-2">
+                    <span>Current Stage: {{ req.progress.label }}</span>
+                    <span>{{ req.progress.percentage }}% Completed</span>
+                </div>
+                <div class="progress mb-2" style="height: 10px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" 
+                         role="progressbar" style="width: {{ req.progress.percentage }}%;"></div>
+                </div>
+                <div class="small text-muted">
+                    <i class="bi bi-info-circle me-1"></i> {{ req.progress.description }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Assigned Driver & Logistics -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 fw-bold">
+                    <i class="bi bi-person-badge text-primary me-2"></i>Logistics & Driver Information
+                </div>
+                <div class="card-body">
+                    {% if req.driver_name %}
+                    <div class="d-flex align-items-center mb-3 p-3 bg-light rounded">
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0">{{ req.driver_name }}</h5>
+                            <div class="text-muted small">Assigned Logistics Driver</div>
+                            {% if req.driver_phone %}
+                            <div class="mt-1">
+                                <a href="tel:{{ req.driver_phone }}" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-telephone me-1"></i> {{ req.driver_phone }}
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-light border text-center py-3 mb-3">
+                        <i class="bi bi-hourglass-split text-muted fs-3"></i>
+                        <p class="mb-0 mt-2 text-muted small">Driver assignment in progress by the service center dispatch team.</p>
+                    </div>
+                    {% endif %}
+
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0">
+                            <span class="text-muted d-block small">Pickup Address:</span>
+                            <span class="fw-semibold">{{ req.pickup_address or 'Not required for this request' }}</span>
+                        </li>
+                        <li class="list-group-item px-0">
+                            <span class="text-muted d-block small">Drop-off Address:</span>
+                            <span class="fw-semibold">{{ req.drop_address or 'Not required for this request' }}</span>
+                        </li>
+                        <li class="list-group-item px-0">
+                            <span class="text-muted d-block small">Scheduled Pickup Time:</span>
+                            <span class="fw-semibold">{{ req.pickup_time or 'To be confirmed' }}</span>
+                        </li>
+                        <li class="list-group-item px-0">
+                            <span class="text-muted d-block small">Special Logistics Notes:</span>
+                            <span>{{ req.notes or 'None' }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vehicle & Workshop Details -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 fw-bold">
+                    <i class="bi bi-shield-check text-primary me-2"></i>Service Center & Vehicle Details
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h5 class="fw-bold mb-1">{{ req.workshop_name }}</h5>
+                        <p class="text-muted small mb-0">{{ req.workshop_address }}, {{ req.workshop_city }}</p>
+                        <p class="text-muted small"><i class="bi bi-telephone me-1"></i>{{ req.workshop_phone }}</p>
+                    </div>
+
+                    <div class="p-3 bg-light rounded mb-3">
+                        <div class="fw-bold mb-2"><i class="bi bi-car-front me-1"></i>Vehicle Details</div>
+                        {% if req.brand %}
+                        <div><strong>{{ req.brand }} {{ req.vehicle_model }}</strong> ({{ req.vehicle_variant }})</div>
+                        <div class="small text-muted">Plate: <strong>{{ req.registration_number }}</strong> | Fuel: {{ req.fuel_type }} | Color: {{ req.color }}</div>
+                        {% else %}
+                        <div class="text-muted small">No specific vehicle linked.</div>
+                        {% endif %}
+                    </div>
+
+                    {% if req.booking_number %}
+                    <div class="p-3 border rounded">
+                        <div class="fw-bold mb-1 text-primary"><i class="bi bi-calendar-check me-1"></i>Linked Workshop Booking</div>
+                        <div>Order: <strong>#{{ req.booking_number }}</strong></div>
+                        <div class="small text-muted">Date: {{ req.booking_date }} | Status: <span class="badge bg-secondary">{{ req.booking_status }}</span></div>
+                        <a href="{{ url_for('customer.booking_details', booking_id=req.booking_id) }}" class="btn btn-sm btn-link px-0 mt-1">
+                            View Full Booking Specifications &rarr;
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

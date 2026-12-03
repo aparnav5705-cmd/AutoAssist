@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}{{ workshop.name }} – Workshop Dashboard{% endblock %}
+
+{% block content %}
+<div class="project-wallpaper py-4">
+    <div class="container-fluid px-lg-4">
+        <!-- 1. WORKSHOP INFORMATIONAL HEADER -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom border-saas">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-warning bg-opacity-10 text-accent border border-warning border-opacity-25 px-2 py-1">
+                        <i class="bi bi-gear-wide-connected me-1"></i> Workshop Administrator
+                    </span>
+                    <span class="badge bg-saas-elevated text-secondary-subtle border border-saas">
+                        <i class="bi bi-geo-alt me-1 text-accent"></i>{{ workshop.city }}, {{ workshop.state }}
+                    </span>
+                    <span class="badge bg-{% if workshop.active_status == 'active' %}success{% else %}secondary{% endif %} bg-opacity-10 text-{% if workshop.active_status == 'active' %}success{% else %}secondary{% endif %} border border-{% if workshop.active_status == 'active' %}success{% else %}secondary{% endif %} border-opacity-25 text-capitalize">
+                        <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>{{ workshop.active_status }}
+                    </span>
+                </div>
+                <h2 class="text-white fw-bold mb-1">{{ workshop.name }}</h2>
+                <p class="text-secondary-subtle small mb-0">
+                    <i class="bi bi-clock me-1 text-accent"></i> Hours: {{ workshop.opening_time }} – {{ workshop.closing_time }} &bull;
+                    <i class="bi bi-telephone me-1 text-accent"></i> {{ workshop.phone }} &bull;
+                    <i class="bi bi-envelope me-1 text-accent"></i> {{ workshop.email }}
+                </p>
+            </div>
+            <!-- Quick Action Buttons: Touchable format -->
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('workshop.add_mechanic') }}" class="btn btn-dark-surface btn-touch">
+                    <i class="bi bi-person-plus-fill text-accent me-1"></i> + Add Mechanic
+                </a>
+                <a href="{{ url_for('workshop.add_service') }}" class="btn btn-gold btn-touch shadow-sm">
+                    <i class="bi bi-plus-circle me-1"></i> + Add Service
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. TOUCHABLE MODULE STAT CARDS (All Workshop Modules as Touch Cards) -->
+        <div class="row g-3 mb-4">
+            <!-- Card 1: Active Mechanics -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{{ url_for('workshop.mechanics') }}" class="touch-card h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Active Mechanics</div>
+                            <div class="fs-3 fw-bold text-white mt-1">{{ metrics.mechanics_count }}</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-info" style="background: rgba(56, 189, 248, 0.12);">
+                            <i class="bi bi-person-badge fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-info small fw-semibold d-flex align-items-center gap-1">
+                        <span>Mechanics Roster</span> <i class="bi bi-arrow-right fs-6"></i>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 2: Active Services -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{{ url_for('workshop.services') }}" class="touch-card h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Active Services</div>
+                            <div class="fs-3 fw-bold text-warning mt-1">{{ metrics.services_count }}</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-warning" style="background: rgba(255, 184, 0, 0.12);">
+                            <i class="bi bi-wrench fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-warning small fw-semibold d-flex align-items-center gap-1">
+                        <span>Service Catalog</span> <i class="bi bi-arrow-right fs-6"></i>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 3: Active Bookings -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{{ url_for('workshop.bookings') }}" class="touch-card h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Active Bookings</div>
+                            <div class="fs-3 fw-bold text-primary mt-1">{{ metrics.active_orders }}</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-primary" style="background: rgba(59, 130, 246, 0.12);">
+                            <i class="bi bi-calendar2-check fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-primary small fw-semibold d-flex align-items-center gap-1">
+                        <span>Manage Bookings</span> <i class="bi bi-arrow-right fs-6"></i>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 4: Roadside Assistance -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{{ url_for('workshop.roadside_list') }}" class="touch-card h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Roadside Help</div>
+                            <div class="fs-3 fw-bold text-danger mt-1">{{ metrics.roadside_count or 0 }}</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-danger" style="background: rgba(239, 68, 68, 0.12);">
+                            <i class="bi bi-geo-alt-fill fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-danger small fw-semibold d-flex align-items-center gap-1">
+                        <span>Emergency SOS</span> <i class="bi bi-arrow-right fs-6"></i>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 5: Maintenance Reminders (Single clean card) -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{{ url_for('workshop.reminders_list') }}" class="touch-card h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Maintenance Reminders</div>
+                            <div class="fs-3 fw-bold text-warning mt-1">{{ metrics.reminders_count or 0 }}</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-warning" style="background: rgba(255, 184, 0, 0.12);">
+                            <i class="bi bi-alarm fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-warning small fw-semibold d-flex align-items-center gap-1">
+                        <span>{% if metrics.reminders_overdue > 0 %}{{ metrics.reminders_overdue }} Overdue{% else %}View Reminders{% endif %}</span> <i class="bi bi-arrow-right fs-6"></i>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 6: Invoices & Billing -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{{ url_for('workshop.invoices_list') }}" class="touch-card h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Invoices &amp; Billing</div>
+                            <div class="fs-3 fw-bold text-info mt-1">{{ metrics.invoices_count or 0 }}</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-info" style="background: rgba(56, 189, 248, 0.12);">
+                            <i class="bi bi-receipt fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-info small fw-semibold d-flex align-items-center gap-1">
+                        <span>Workshop Invoices</span> <i class="bi bi-arrow-right fs-6"></i>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 7: Reviews & Ratings -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{{ url_for('workshop.feedback_list') }}" class="touch-card h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Rating &amp; Reviews</div>
+                            <div class="fs-3 fw-bold text-success mt-1">{{ metrics.avg_rating }} <small class="fs-6 text-secondary-subtle">/ 5</small></div>
+                        </div>
+                        <div class="rounded-3 p-2 text-success" style="background: rgba(34, 197, 94, 0.12);">
+                            <i class="bi bi-star-fill fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-success small fw-semibold d-flex align-items-center gap-1">
+                        <span>{{ metrics.review_count }} Reviews</span> <i class="bi bi-arrow-right fs-6"></i>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card 8: Analytics & Reports -->
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{{ url_for('workshop.analytics') }}" class="touch-card h-100">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="text-secondary-subtle small fw-semibold text-uppercase">Analytics &amp; Reports</div>
+                            <div class="fs-3 fw-bold text-accent mt-1">Reports</div>
+                        </div>
+                        <div class="rounded-3 p-2 text-accent" style="background: rgba(245, 179, 1, 0.12);">
+                            <i class="bi bi-graph-up-arrow fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-accent small fw-semibold d-flex align-items-center gap-1">
+                        <span>Performance Insights</span> <i class="bi bi-arrow-right fs-6"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 3. RECENT ACTIVITY / RECENT BOOKINGS -->
+        <div class="card border-saas mb-4" style="background-color: #151F30;">
+            <div class="card-header border-saas py-3 d-flex justify-content-between align-items-center" style="background-color: rgba(21, 31, 48, 0.8);">
+                <h5 class="fw-bold mb-0 text-white">
+                    <i class="bi bi-calendar2-check text-accent me-2"></i> Recent Bookings
+                </h5>
+                <a href="{{ url_for('workshop.bookings') }}" class="btn btn-dark-surface btn-sm btn-touch">
+                    View All Bookings <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_bookings %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover table-touch align-middle mb-0" style="background-color: #151F30;">
+                        <thead style="background-color: #0E1726;">
+                            <tr class="text-secondary-subtle small text-uppercase border-bottom border-saas">
+                                <th class="ps-4">Booking #</th>
+                                <th>Customer</th>
+                                <th>Vehicle</th>
+                                <th>Date &amp; Slot</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in recent_bookings %}
+                            <tr class="border-bottom border-saas">
+                                <td class="ps-4 fw-bold font-monospace text-accent">#{{ b.booking_number }}</td>
+                                <td class="fw-semibold text-white">{{ b.customer_name }}</td>
+                                <td><span class="text-secondary-subtle small">{{ b.brand }} {{ b.vehicle_model }} ({{ b.registration_number }})</span></td>
+                                <td><span class="text-secondary-subtle small">{{ b.booking_date }} at {{ b.preferred_time_slot }}</span></td>
+                                <td>
+                                    <span class="badge bg-{% if b.status in ('completed', 'closed') %}success{% elif b.status in ('assigned', 'in_progress') %}primary{% elif b.status == 'confirmed' %}info text-dark{% elif b.status == 'pending' %}warning text-dark{% else %}secondary{% endif %} text-capitalize">
+                                        {{ b.status.replace('_', ' ') }}
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="{{ url_for('workshop.booking_details', booking_id=b.id) }}" class="btn btn-sm btn-dark-surface text-accent btn-touch">
+                                        <i class="bi bi-eye me-1"></i> Details
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="p-5 text-center text-secondary-subtle">
+                    <i class="bi bi-calendar-x display-6 d-block mb-2 text-secondary-subtle"></i>
+                    <p class="mb-0 small">No recent bookings found for this workshop.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

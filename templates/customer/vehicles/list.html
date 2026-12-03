@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}My Vehicle Garage – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="py-4" style="background-color: #0B1120; min-height: calc(100vh - 140px);">
+    <div class="container-fluid px-lg-4">
+
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div>
+                <h3 class="text-white fw-bold mb-1">My Digital Garage</h3>
+                <p class="text-secondary-subtle small mb-0">Manage your registered vehicles and vehicle specifications.</p>
+            </div>
+            <a href="{{ url_for('customer.add_vehicle') }}" class="btn btn-gold btn-sm shadow-sm">
+                <i class="bi bi-plus-circle-fill me-1"></i> Add New Vehicle
+            </a>
+        </div>
+
+        <div class="card border-saas" style="background-color: #151F30;">
+            <div class="card-body p-0">
+                {% if vehicles %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0 align-middle" style="background-color: #151F30;">
+                        <thead>
+                            <tr class="text-secondary-subtle small text-uppercase border-bottom border-saas" style="background-color: #0E1726;">
+                                <th class="ps-4 py-3">ID</th>
+                                <th>Category</th>
+                                <th>Make &amp; Model</th>
+                                <th>Registration Number</th>
+                                <th>Year</th>
+                                <th>Fuel Type</th>
+                                <th>Color</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in vehicles %}
+                            <tr class="border-bottom border-saas">
+                                <td class="ps-4 fw-bold text-accent">#{{ v.id }}</td>
+                                <td>
+                                    {% if v.vehicle_type == 'Two-Wheeler' %}
+                                        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">
+                                            <i class="bi bi-bicycle me-1"></i>Two-Wheeler
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning bg-opacity-10 text-accent border border-warning border-opacity-25">
+                                            <i class="bi bi-car-front-fill me-1"></i>Car
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-white">
+                                        <i class="bi {% if v.vehicle_type == 'Two-Wheeler' %}bi-bicycle text-info{% else %}bi-car-front text-accent{% endif %} me-2"></i>{{ v.make or v.brand }} {{ v.model }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-dark-surface text-accent border border-saas font-monospace">
+                                        {{ v.registration_number }}
+                                    </span>
+                                </td>
+                                <td class="text-secondary-subtle">{{ v.year }}</td>
+                                <td class="text-white">{{ v.fuel_type or 'Petrol' }}</td>
+                                <td class="text-secondary-subtle">{{ v.color or 'N/A' }}</td>
+                                <td class="text-end pe-4">
+                                    <a href="{{ url_for('customer.new_booking', vehicle_id=v.id) }}" class="btn btn-sm btn-gold me-1">
+                                        <i class="bi bi-calendar-plus me-1"></i> Book
+                                    </a>
+                                    <a href="{{ url_for('customer.edit_vehicle', vehicle_id=v.id) }}" class="btn btn-sm btn-dark-surface">
+                                        <i class="bi bi-pencil me-1"></i> Edit Info
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-3">
+                        <i class="bi bi-car-front text-secondary-subtle" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="text-white">Your Garage is Empty</h5>
+                    <p class="text-secondary-subtle small mb-3">Add a vehicle to your account to start booking services.</p>
+                    <a href="{{ url_for('customer.add_vehicle') }}" class="btn btn-gold shadow-sm">
+                        <i class="bi bi-plus-circle-fill me-1"></i> Register Your First Vehicle
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

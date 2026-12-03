@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}My Invoices – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-receipt-cutoff me-2 text-primary"></i>Invoices & Billing</h2>
+            <p class="text-muted mb-0">Review itemized service bills, download official receipts, and record payments.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('customer.dashboard') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Filter Bar -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body py-2">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="text-muted small fw-bold me-2"><i class="bi bi-funnel me-1"></i>Filter Invoices:</span>
+                <a href="{{ url_for('customer.invoices') }}" 
+                   class="btn btn-sm {% if not current_status %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                    All
+                </a>
+                {% for st in valid_statuses %}
+                <a href="{{ url_for('customer.invoices', status=st) }}" 
+                   class="btn btn-sm {% if current_status == st %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    {{ st.replace('_', ' ').title() }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {% if not invoices %}
+    <div class="card border-0 shadow-sm text-center py-5">
+        <div class="card-body">
+            <i class="bi bi-receipt text-muted" style="font-size: 3.5rem;"></i>
+            <h4 class="mt-3 fw-bold">No Invoices Found</h4>
+            <p class="text-muted mb-0">You have no invoices matching the selected status.</p>
+        </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Workshop</th>
+                        <th>Vehicle</th>
+                        <th>Issued Date</th>
+                        <th>Items</th>
+                        <th>Grand Total</th>
+                        <th>Paid</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in invoices %}
+                    <tr>
+                        <td class="fw-bold font-monospace text-primary">
+                            {{ inv.invoice_number }}
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ inv.workshop_name }}</div>
+                            <div class="small text-muted">{{ inv.workshop_phone }}</div>
+                        </td>
+                        <td>
+                            <div>{{ inv.brand }} {{ inv.vehicle_model }}</div>
+                            <span class="badge bg-light text-dark border">{{ inv.registration_number }}</span>
+                        </td>
+                        <td class="small text-muted">{{ inv.issued_at[:10] }}</td>
+                        <td><span class="badge bg-secondary">{{ inv.items_count }} items</span></td>
+                        <td class="fw-bold fs-6">₹{{ "%.2f"|format(inv.grand_total) }}</td>
+                        <td class="text-success fw-semibold">₹{{ "%.2f"|format(inv.paid_amount) }}</td>
+                        <td>
+                            <span class="badge {% if inv.status == 'paid' %}bg-success{% elif inv.status == 'partially_paid' %}bg-info text-dark{% else %}bg-warning text-dark{% endif %} text-uppercase">
+                                {{ inv.status.replace('_', ' ') }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-1 flex-wrap align-items-center">
+                                <a href="{{ url_for('customer.invoice_details', invoice_id=inv.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-receipt me-1"></i> View Invoice
+                                </a>
+                                {% if inv.status != 'paid' %}
+                                <a href="{{ url_for('customer.invoice_details', invoice_id=inv.id) }}" class="btn btn-sm btn-success fw-semibold">
+                                    <i class="bi bi-credit-card me-1"></i> Make Payment
+                                </a>
+                                {% else %}
+                                <span class="badge bg-success text-white" style="font-size: 0.72rem;">
+                                    <i class="bi bi-check-circle-fill me-1"></i> PAID
+                                </span>
+                                {% endif %}
+                                <a href="{{ url_for('customer.print_invoice', invoice_id=inv.id) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Print / Download PDF">
+                                    <i class="bi bi-printer"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

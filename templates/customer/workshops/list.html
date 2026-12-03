@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Certified Workshops – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Browse Workshops</li>
+        </ol>
+    </nav>
+
+    <!-- Header & Search Toolbar -->
+    <div class="row align-items-center mb-4">
+        <div class="col-lg-6">
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi bi-shop text-primary me-2"></i>Certified Multi-Brand Workshops
+            </h1>
+            <p class="text-muted mb-0">Browse accredited service facilities, verify technician ratings, and schedule auto repairs.</p>
+        </div>
+        <div class="col-lg-6 mt-3 mt-lg-0">
+            <form method="GET" action="{{ url_for('customer.workshops') }}" class="row g-2 justify-content-lg-end">
+                <div class="col-auto">
+                    <input type="text" name="city" class="form-control form-control-sm" placeholder="Filter by City..." value="{{ city or '' }}">
+                </div>
+                <div class="col-auto">
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="q" class="form-control" placeholder="Search workshop or service..." value="{{ search_query or '' }}">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+                {% if search_query or city %}
+                <div class="col-auto">
+                    <a href="{{ url_for('customer.workshops') }}" class="btn btn-outline-secondary btn-sm" title="Clear filters">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <!-- Workshops Grid -->
+    {% if workshops %}
+        <div class="row g-4">
+            {% for ws in workshops %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 workshop-card">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                <i class="bi bi-patch-check-fill me-1"></i>Verified Center
+                            </span>
+                            <span class="badge bg-warning-subtle text-dark border border-warning-subtle">
+                                <i class="bi bi-star-fill text-warning me-1"></i>{{ "%.1f"|format(ws.avg_rating) }} ({{ ws.review_count }})
+                            </span>
+                        </div>
+
+                        <h5 class="card-title fw-bold text-dark mb-2">{{ ws.name }}</h5>
+                        <p class="card-text text-muted small flex-grow-1">
+                            {{ ws.description[:130] }}{% if ws.description|length > 130 %}...{% endif %}
+                        </p>
+
+                        <div class="border-top pt-3 mt-2 text-muted small">
+                            <div class="mb-1">
+                                <i class="bi bi-geo-alt-fill text-danger me-2"></i>
+                                <span>{{ ws.address }}, {{ ws.city }}, {{ ws.state }} {{ ws.pincode }}</span>
+                            </div>
+                            <div class="mb-1">
+                                <i class="bi bi-telephone-fill text-primary me-2"></i>
+                                <span>{{ ws.phone }}</span>
+                            </div>
+                            <div class="mb-2">
+                                <i class="bi bi-clock-fill text-secondary me-2"></i>
+                                <span>{{ ws.opening_time }} - {{ ws.closing_time }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="badge bg-primary-subtle text-primary">
+                                    <i class="bi bi-tools me-1"></i>{{ ws.services_count }} Active Packages
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('customer.workshop_details', workshop_id=ws.id) }}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-info-circle me-1"></i>View Workshop & Menu
+                            </a>
+                            <a href="{{ url_for('customer.new_booking', workshop_id=ws.id) }}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-calendar-plus me-1"></i>Book Service Here
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm py-5 text-center">
+            <div class="card-body">
+                <i class="bi bi-shop-window display-4 text-muted mb-3 d-block"></i>
+                <h5 class="fw-bold">No Workshops Found</h5>
+                <p class="text-muted">No accredited workshops match your search criteria. Try a different city or keyword.</p>
+                <a href="{{ url_for('customer.workshops') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Filters
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,451 @@
+{% extends "base.html" %}
+
+{% block title %}Book Vehicle Service – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="py-5" style="background-color: #0B1120; min-height: calc(100vh - 140px);">
+    <div class="container py-lg-3" style="max-width: 820px;">
+        <div class="card border-saas p-4 p-md-5" style="background-color: #151F30;">
+            <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom border-saas">
+                <div>
+                    <h4 class="fw-bold text-white mb-1">
+                        <i class="bi bi-calendar-plus-fill text-accent me-2"></i>Book Vehicle Service
+                    </h4>
+                    <p class="text-secondary-subtle small mb-0">Select your vehicle category (Car or Two-Wheeler), workshop, relevant service package, and appointment slot.</p>
+                </div>
+                <a href="{{ url_for('customer.dashboard') }}" class="btn btn-dark-surface btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                </a>
+            </div>
+
+            <form method="POST" action="{{ url_for('customer.new_booking') }}" id="bookingForm" novalidate>
+                <!-- 1. Select Vehicle Category (Cars vs Two-Wheelers) -->
+                <div class="mb-4">
+                    <label class="form-label text-white small fw-semibold d-block mb-2">
+                        <i class="bi bi-grid-fill text-accent me-1"></i>1. Select Vehicle Category *
+                    </label>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <input type="radio" class="btn-check booking-vcat-radio" name="booking_vehicle_category" id="bk_cat_car" value="Car"
+                                   {% if selected_category != 'Two-Wheeler' %}checked{% endif %}>
+                            <label class="btn btn-dark-surface w-100 py-3 px-3 text-start border border-saas d-flex align-items-center gap-3" for="bk_cat_car">
+                                <span class="rounded-3 p-2 bg-warning bg-opacity-10 text-accent">
+                                    <i class="bi bi-car-front-fill fs-4"></i>
+                                </span>
+                                <span>
+                                    <span class="d-block fw-bold text-white">Cars</span>
+                                    <small class="text-secondary-subtle">Maruti, Hyundai, Tata, Toyota...</small>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <input type="radio" class="btn-check booking-vcat-radio" name="booking_vehicle_category" id="bk_cat_tw" value="Two-Wheeler"
+                                   {% if selected_category == 'Two-Wheeler' %}checked{% endif %}>
+                            <label class="btn btn-dark-surface w-100 py-3 px-3 text-start border border-saas d-flex align-items-center gap-3" for="bk_cat_tw">
+                                <span class="rounded-3 p-2 bg-info bg-opacity-10 text-info">
+                                    <i class="bi bi-bicycle fs-4"></i>
+                                </span>
+                                <span>
+                                    <span class="d-block fw-bold text-white">Two-Wheelers</span>
+                                    <small class="text-secondary-subtle">Motorcycles &amp; Scooters</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Vehicle Selection Mode: Garage OR New Vehicle Details -->
+                <div class="mb-4 p-3 rounded-3 border border-saas" style="background-color: #0E1726;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <label class="form-label text-white small fw-semibold mb-0">
+                            <i class="bi bi-car-front-fill text-accent me-1"></i>2. Vehicle Details *
+                        </label>
+                        {% if vehicles %}
+                        <div class="btn-group btn-group-sm" role="group">
+                            <input type="radio" class="btn-check" name="vehicle_mode" id="vmode_existing" value="existing" checked>
+                            <label class="btn btn-outline-warning" for="vmode_existing">Select from My Garage</label>
+
+                            <input type="radio" class="btn-check" name="vehicle_mode" id="vmode_new" value="new">
+                            <label class="btn btn-outline-info" for="vmode_new">+ Add Another Vehicle</label>
+                        </div>
+                        {% else %}
+                        <input type="hidden" name="vehicle_mode" value="new">
+                        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">Enter Vehicle Details</span>
+                        {% endif %}
+                    </div>
+
+                    {% if vehicles %}
+                    <!-- Saved Garage Vehicle Selector -->
+                    <div id="existing_vehicle_section">
+                        <div class="input-group">
+                            <span class="input-group-text bg-saas-elevated border-saas text-accent">
+                                <i class="bi bi-car-front-fill" id="saved_vehicle_icon"></i>
+                            </span>
+                            <select id="saved_vehicle_select" name="vehicle_id" class="form-select form-control-dark" required>
+                                <option value="" disabled>-- Select Vehicle from Garage --</option>
+                                {% for v in vehicles %}
+                                    <option value="{{ v.id }}"
+                                            data-vtype="{{ v.vehicle_type or 'Car' }}"
+                                            {% if (selected_vehicle_id and selected_vehicle_id == v.id) or (not selected_vehicle_id and loop.first and not request.form.get('vehicle_id')) %}selected{% endif %}>
+                                        [{{ v.vehicle_type or 'Car' }}] {{ v.make or v.brand }} {{ v.model }} ({{ v.registration_number }}) &bull; {{ v.year }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <small id="garage_filter_hint" class="text-secondary-subtle d-block mt-1"></small>
+                    </div>
+                    {% endif %}
+
+                    <!-- Inline New Vehicle Registration Fields -->
+                    <div id="new_vehicle_section" style="{% if vehicles %}display: none;{% endif %}">
+                        <input type="hidden" id="inline_vehicle_type_hidden" name="vehicle_type" value="{{ selected_category if selected_category in ('Car', 'Two-Wheeler') else 'Car' }}">
+                        <div class="row g-3 mb-2">
+                            <div class="col-md-6">
+                                <label class="form-label text-secondary-subtle small">Brand / Make *</label>
+                                <select id="bk_brand_select" name="brand" class="form-select form-control-dark"></select>
+                                <div id="bk_custom_brand_wrap" class="mt-2" style="display: none;">
+                                    <input type="text" id="bk_custom_brand_input" name="custom_brand" class="form-control form-control-dark" placeholder="Enter brand name">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-secondary-subtle small">Model *</label>
+                                <select id="bk_model_select" name="model" class="form-select form-control-dark"></select>
+                                <div id="bk_custom_model_wrap" class="mt-2" style="display: none;">
+                                    <input type="text" id="bk_custom_model_input" name="custom_model" class="form-control form-control-dark" placeholder="Enter model name">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label text-secondary-subtle small">Manufacturing Year *</label>
+                                <input type="number" id="bk_year_input" name="year" class="form-control form-control-dark" placeholder="e.g. 2012" min="1970" max="2027">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-secondary-subtle small">Registration Number *</label>
+                                <input type="text" id="bk_reg_input" name="registration_number" class="form-control form-control-dark text-uppercase font-monospace" placeholder="e.g. KL-07-AB-1234">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label text-secondary-subtle small">Fuel Type</label>
+                                <select id="bk_fuel_select" name="fuel_type" class="form-select form-control-dark"></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Select Workshop * -->
+                <div class="mb-4">
+                    <label class="form-label text-white small fw-semibold">
+                        <i class="bi bi-shop text-accent me-1"></i>3. Select Workshop *
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-saas-elevated border-saas text-accent">
+                            <i class="bi bi-shop"></i>
+                        </span>
+                        <select id="workshop_select" name="workshop_id" class="form-select form-control-dark" required>
+                            <option value="" disabled {% if not selected_workshop_id %}selected{% endif %}>-- Select Workshop --</option>
+                            {% for w in workshops %}
+                                <option value="{{ w.id }}" {% if selected_workshop_id == w.id %}selected{% endif %}>
+                                    {{ w.name }} — {{ w.city or w.address }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 4. Select Desired Service Package * (Filtered by Selected Vehicle Category) -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label text-white small fw-semibold mb-0">
+                            <i class="bi bi-wrench text-accent me-1"></i>4. Select Desired Service Package *
+                        </label>
+                        <span id="service_filter_badge" class="badge bg-warning bg-opacity-10 text-accent border border-warning border-opacity-25">
+                            Showing Car Services
+                        </span>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-text bg-saas-elevated border-saas text-accent">
+                            <i class="bi bi-wrench"></i>
+                        </span>
+                        <select id="service_select" name="service_id" class="form-select form-control-dark" required>
+                            <option value="" disabled selected>-- Select a workshop first --</option>
+                        </select>
+                    </div>
+                    <div id="recommended_services_pills" class="d-flex flex-wrap gap-1 mt-2"></div>
+                </div>
+
+                <!-- 5. Preferred Booking Date * & Time Slot -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-white small fw-semibold">
+                            <i class="bi bi-calendar-event text-accent me-1"></i>Preferred Booking Date *
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-saas-elevated border-saas text-secondary-subtle">
+                                <i class="bi bi-calendar-event"></i>
+                            </span>
+                            <input type="date" name="booking_date" class="form-control form-control-dark" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-white small fw-semibold">
+                            <i class="bi bi-clock text-accent me-1"></i>Preferred Time Slot
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-saas-elevated border-saas text-secondary-subtle">
+                                <i class="bi bi-clock"></i>
+                            </span>
+                            <select name="preferred_time_slot" class="form-select form-control-dark">
+                                <option value="09:00 AM">09:00 AM - Morning</option>
+                                <option value="10:00 AM" selected>10:00 AM - Morning</option>
+                                <option value="12:00 PM">12:00 PM - Afternoon</option>
+                                <option value="02:00 PM">02:00 PM - Afternoon</option>
+                                <option value="04:00 PM">04:00 PM - Evening</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Service Notes / Issues Observed -->
+                <div class="mb-4">
+                    <label class="form-label text-white small fw-semibold">
+                        <i class="bi bi-pencil-square text-accent me-1"></i>Service Notes / Issues Observed
+                    </label>
+                    <textarea name="notes" class="form-control form-control-dark" rows="3" placeholder="Describe any specific symptoms (e.g., brake squeaking, clutch slipping, chain noise, AC not cooling)..."></textarea>
+                </div>
+
+                <!-- 7. Submit Booking Request -->
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-gold btn-hero shadow-sm">
+                        <i class="bi bi-check2-circle me-2"></i> Submit Booking Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.btn-check:checked + label {
+    border-color: #F5B301 !important;
+    background-color: rgba(245, 179, 1, 0.12) !important;
+    box-shadow: 0 0 0 1px rgba(245, 179, 1, 0.45);
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const catalogData = {{ vehicle_catalog | tojson }};
+    const workshopSelect = document.getElementById("workshop_select");
+    const serviceSelect = document.getElementById("service_select");
+    const savedVehicleSelect = document.getElementById("saved_vehicle_select");
+    const existingSection = document.getElementById("existing_vehicle_section");
+    const newSection = document.getElementById("new_vehicle_section");
+    const categoryRadios = document.querySelectorAll(".booking-vcat-radio");
+    const inlineVTypeHidden = document.getElementById("inline_vehicle_type_hidden");
+    const filterBadge = document.getElementById("service_filter_badge");
+    const pillsContainer = document.getElementById("recommended_services_pills");
+    const garageHint = document.getElementById("garage_filter_hint");
+
+    const workshopServicesMap = {
+        {% for w in workshops %}
+        "{{ w.id }}": [
+            {% for s in services if s.workshop_id == w.id %}
+            {
+                "id": {{ s.id }},
+                "name": {{ (s.service_name or s.name)|tojson }},
+                "price": {{ s.price }},
+                "vehicle_type": {{ (s.vehicle_type or 'Both')|tojson }}
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ]{% if not loop.last %},{% endif %}
+        {% endfor %}
+    };
+
+    const initialWorkshopId = "{{ selected_workshop_id or '' }}";
+    const initialServiceId = "{{ selected_service_id or '' }}";
+    let currentCategory = "{{ selected_category if selected_category in ('Car', 'Two-Wheeler') else '' }}";
+
+    // Infer initial category from pre-selected saved vehicle if no ?category was passed
+    if (!currentCategory && savedVehicleSelect && savedVehicleSelect.selectedOptions.length > 0) {
+        currentCategory = savedVehicleSelect.selectedOptions[0].dataset.vtype || "Car";
+    }
+    if (!currentCategory) currentCategory = "Car";
+
+    function syncCategoryRadios(cat) {
+        currentCategory = cat;
+        categoryRadios.forEach(r => { r.checked = (r.value === cat); });
+        if (inlineVTypeHidden) inlineVTypeHidden.value = cat;
+        if (filterBadge) {
+            filterBadge.innerHTML = cat === "Two-Wheeler"
+                ? '<i class="bi bi-bicycle me-1"></i>Two-Wheeler Services'
+                : '<i class="bi bi-car-front-fill me-1"></i>Car Services';
+        }
+    }
+
+    function renderServicePills(cat) {
+        if (!pillsContainer) return;
+        const list = (catalogData.services && catalogData.services[cat]) || [];
+        pillsContainer.innerHTML = "";
+        list.forEach(item => {
+            const sp = document.createElement("span");
+            sp.className = "badge bg-dark-surface text-secondary-subtle border border-saas fw-normal";
+            sp.style.fontSize = "0.72rem";
+            sp.textContent = item.name;
+            pillsContainer.appendChild(sp);
+        });
+    }
+
+    function filterSavedVehiclesByCategory(cat) {
+        if (!savedVehicleSelect) return;
+        let matchingCount = 0;
+        let firstMatchingVal = "";
+        Array.from(savedVehicleSelect.options).forEach(opt => {
+            if (!opt.value) return;
+            const vtype = opt.dataset.vtype || "Car";
+            const matches = (vtype === cat);
+            opt.hidden = !matches;
+            opt.disabled = !matches;
+            if (matches) {
+                matchingCount++;
+                if (!firstMatchingVal) firstMatchingVal = opt.value;
+            }
+        });
+        const currOpt = savedVehicleSelect.selectedOptions[0];
+        if (!currOpt || currOpt.disabled || !currOpt.value) {
+            savedVehicleSelect.value = firstMatchingVal;
+        }
+        if (garageHint) {
+            if (matchingCount === 0) {
+                garageHint.innerHTML = `No saved <strong>${cat === 'Two-Wheeler' ? 'Two-Wheelers' : 'Cars'}</strong> found in your garage. Switch to <strong>+ Add Another Vehicle</strong> above to book now.`;
+            } else {
+                garageHint.textContent = `Showing ${matchingCount} saved ${cat === 'Two-Wheeler' ? 'Two-Wheeler(s)' : 'Car(s)'} from your garage.`;
+            }
+        }
+    }
+
+    function updateServices(workshopId, selectedServiceId = "") {
+        serviceSelect.innerHTML = "";
+
+        if (!workshopId || !workshopServicesMap[workshopId]) {
+            const defaultOpt = document.createElement("option");
+            defaultOpt.value = "";
+            defaultOpt.disabled = true;
+            defaultOpt.selected = true;
+            defaultOpt.textContent = "-- Select a workshop first --";
+            serviceSelect.appendChild(defaultOpt);
+            serviceSelect.disabled = true;
+            return;
+        }
+
+        const allPackages = workshopServicesMap[workshopId];
+        const matchingPackages = allPackages.filter(
+            pkg => pkg.vehicle_type === currentCategory || pkg.vehicle_type === "Both"
+        );
+        const packagesToShow = matchingPackages.length > 0 ? matchingPackages : allPackages;
+        serviceSelect.disabled = false;
+
+        if (packagesToShow.length === 0) {
+            const noOpt = document.createElement("option");
+            noOpt.value = "";
+            noOpt.disabled = true;
+            noOpt.selected = true;
+            noOpt.textContent = "No active service packages available for this workshop";
+            serviceSelect.appendChild(noOpt);
+            return;
+        }
+
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.disabled = true;
+        if (!selectedServiceId) {
+            defaultOpt.selected = true;
+        }
+        defaultOpt.textContent = `-- Select ${currentCategory === 'Two-Wheeler' ? 'Two-Wheeler' : 'Car'} Service Package --`;
+        serviceSelect.appendChild(defaultOpt);
+
+        packagesToShow.forEach(pkg => {
+            const opt = document.createElement("option");
+            opt.value = pkg.id;
+            const typeTag = pkg.vehicle_type !== "Both" ? `[${pkg.vehicle_type}] ` : "";
+            opt.textContent = `${typeTag}${pkg.name} — ₹${pkg.price.toFixed(2)}`;
+            if (selectedServiceId && String(pkg.id) === String(selectedServiceId)) {
+                opt.selected = true;
+            }
+            serviceSelect.appendChild(opt);
+        });
+    }
+
+    // Initialize inline new-vehicle cascading selector
+    window.initAutoAssistVehicleSelector({
+        catalogData: catalogData,
+        categoryInputs: categoryRadios,
+        brandSelect: document.getElementById("bk_brand_select"),
+        modelSelect: document.getElementById("bk_model_select"),
+        customBrandWrap: document.getElementById("bk_custom_brand_wrap"),
+        customBrandInput: document.getElementById("bk_custom_brand_input"),
+        customModelWrap: document.getElementById("bk_custom_model_wrap"),
+        customModelInput: document.getElementById("bk_custom_model_input"),
+        fuelSelect: document.getElementById("bk_fuel_select"),
+        initialCategory: currentCategory,
+        onCategoryChange: function (cat) {
+            syncCategoryRadios(cat);
+            filterSavedVehiclesByCategory(cat);
+            renderServicePills(cat);
+            updateServices(workshopSelect.value, serviceSelect.value || initialServiceId);
+        }
+    });
+
+    // Toggle between My Garage and Add New Vehicle modes
+    const modeRadios = document.querySelectorAll('input[name="vehicle_mode"]');
+    const bkBrand = document.getElementById("bk_brand_select");
+    const bkModel = document.getElementById("bk_model_select");
+    const bkYear = document.getElementById("bk_year_input");
+    const bkReg = document.getElementById("bk_reg_input");
+
+    function applyVehicleMode(mode) {
+        const isNew = (mode === "new");
+        if (existingSection) existingSection.style.display = isNew ? "none" : "";
+        if (newSection) newSection.style.display = isNew ? "" : "none";
+        if (savedVehicleSelect) savedVehicleSelect.required = !isNew;
+        if (bkBrand) bkBrand.required = isNew;
+        if (bkModel) bkModel.required = isNew;
+        if (bkYear) bkYear.required = isNew;
+        if (bkReg) bkReg.required = isNew;
+    }
+
+    modeRadios.forEach(r => {
+        r.addEventListener("change", function() {
+            applyVehicleMode(this.value);
+        });
+    });
+
+    if (savedVehicleSelect) {
+        savedVehicleSelect.addEventListener("change", function() {
+            const opt = this.selectedOptions[0];
+            if (opt && opt.dataset.vtype && opt.dataset.vtype !== currentCategory) {
+                syncCategoryRadios(opt.dataset.vtype);
+                renderServicePills(opt.dataset.vtype);
+                updateServices(workshopSelect.value);
+            }
+        });
+    }
+
+    workshopSelect.addEventListener("change", function() {
+        updateServices(this.value);
+    });
+
+    syncCategoryRadios(currentCategory);
+    filterSavedVehiclesByCategory(currentCategory);
+    renderServicePills(currentCategory);
+    applyVehicleMode("{{ 'existing' if vehicles else 'new' }}");
+
+    if (initialWorkshopId) {
+        workshopSelect.value = initialWorkshopId;
+        updateServices(initialWorkshopId, initialServiceId);
+    } else {
+        updateServices("");
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="py-5" style="background-color: #0B1120; min-height: calc(100vh - 140px);">
+    <div class="container py-lg-4" style="max-width: 1040px;">
+        <div class="auth-split-card row g-0">
+            <!-- Left Side: Automotive Workshop Showcase & Brand Value -->
+            <div class="col-lg-5 auth-brand-side text-white d-none d-lg-flex position-relative" 
+                 style="background-image: url('{{ url_for('static', filename='images/hero_workshop_bg.jpg') }}'); min-height: 560px;">
+                <div class="auth-brand-overlay"></div>
+                
+                <div class="position-relative d-flex flex-column justify-content-between h-100" style="z-index: 2;">
+                    <!-- Brand Top -->
+                    <div>
+                        <div class="hero-badge mb-3">
+                            <i class="bi bi-shield-check"></i> VEHICLE CARE PLATFORM
+                        </div>
+                        <h2 class="display-6 fw-bold text-white mb-2" style="letter-spacing: -0.02em;">
+                            Auto<span class="text-accent">Assist</span>
+                        </h2>
+                        <p class="text-secondary-subtle small mb-4 lh-base" style="color: #94A3B8;">
+                            Experience seamless vehicle servicing with certified workshops, transparent pricing, and live status milestones.
+                        </p>
+
+                        <!-- Key Pillars -->
+                        <div class="d-flex flex-column gap-3 mt-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon-wrapper rounded-circle p-2 bg-warning bg-opacity-10 text-accent">
+                                    <i class="bi bi-patch-check-fill fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold text-white small">Certified Technicians</div>
+                                    <div class="text-secondary-subtle" style="font-size: 0.75rem;">Verified master mechanics & OEM parts</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon-wrapper rounded-circle p-2 bg-info bg-opacity-10 text-info">
+                                    <i class="bi bi-speedometer fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold text-white small">Live Repair Milestones</div>
+                                    <div class="text-secondary-subtle" style="font-size: 0.75rem;">Track progress from inspection to testing</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon-wrapper rounded-circle p-2 bg-success bg-opacity-10 text-success">
+                                    <i class="bi bi-receipt fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold text-white small">Itemized Digital Invoices</div>
+                                    <div class="text-secondary-subtle" style="font-size: 0.75rem;">Clear cost breakdown with zero hidden charges</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Status -->
+                    <div class="pt-4 border-top border-saas small text-secondary-subtle d-flex align-items-center justify-content-between">
+                        <span><i class="bi bi-shield-lock-fill text-accent me-1"></i> End-to-End Secure</span>
+                        <span class="badge bg-saas-elevated text-success border border-saas">Online</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Dark Glassmorphic Sign-In Form -->
+            <div class="col-lg-7 p-4 p-md-5 d-flex flex-column justify-content-center" style="background-color: #151F30;">
+                <div class="mb-4">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-saas-elevated text-accent border border-saas">
+                            <i class="bi bi-lock-fill me-1"></i> Secure Authentication
+                        </span>
+                        <a href="{{ url_for('main.index') }}" class="small text-secondary-subtle text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i> Back to Home
+                        </a>
+                    </div>
+                    <h3 class="fw-bold text-white mb-1">Sign In to AutoAssist</h3>
+                    <p class="text-secondary-subtle small mb-0">Enter your credentials to access your account dashboard.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.login') }}" autocomplete="off" novalidate id="loginForm">
+                    {% if next_url %}
+                        <input type="hidden" name="next" value="{{ next_url }}">
+                    {% endif %}
+
+                    <!-- Email / Phone Field -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label text-white small fw-semibold">Email Address or Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-saas-elevated border-saas text-secondary-subtle">
+                                <i class="bi bi-person-badge"></i>
+                            </span>
+                            <input type="text" class="form-control form-control-dark" id="email" name="email"
+                                   value="" placeholder="name@example.com or +91 98470 10001" autocomplete="off" required>
+                        </div>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="password" class="form-label text-white small fw-semibold mb-0">Password</label>
+                            <a href="{{ url_for('auth.forgot_password') }}" class="small text-accent text-decoration-none">
+                                Forgot Password?
+                            </a>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-saas-elevated border-saas text-secondary-subtle">
+                                <i class="bi bi-key"></i>
+                            </span>
+                            <input type="password" class="form-control form-control-dark" id="password" name="password"
+                                   value="" placeholder="••••••••" autocomplete="new-password" required>
+                        </div>
+                    </div>
+
+                    <!-- Sign In Button -->
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-gold btn-hero shadow-sm">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Sign In to Account
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Registration Footer -->
+                <div class="mt-4 text-center">
+                    <p class="small text-secondary-subtle mb-0">
+                        Don't have an account yet?
+                        <a href="{{ url_for('auth.register') }}" class="text-accent text-decoration-none fw-semibold ms-1">
+                            Register Here &rarr;
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Clear any browser prefill or cached form values on initial page load
+(function() {
+    function clearLoginInputs() {
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        if (emailInput) {
+            emailInput.value = '';
+        }
+        if (passwordInput) {
+            passwordInput.value = '';
+        }
+    }
+
+    // Run immediately, on DOM ready, and on bfcache pageshow
+    clearLoginInputs();
+    document.addEventListener('DOMContentLoaded', clearLoginInputs);
+    window.addEventListener('pageshow', clearLoginInputs);
+    setTimeout(clearLoginInputs, 50);
+    setTimeout(clearLoginInputs, 200);
+})();
+
+, 1200);
+    }
+}
+</script>
+{% endblock %}

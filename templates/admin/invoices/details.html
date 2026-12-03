@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice {{ invoice.invoice_number }} – Admin Portal – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}" class="text-decoration-none">Admin Portal</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.invoices_list') }}" class="text-decoration-none">Invoices</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ invoice.invoice_number }}</li>
+        </ol>
+    </nav>
+
+    <!-- Header Actions -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h2 class="fw-bold mb-0">Invoice #{{ invoice.invoice_number }}</h2>
+                <span class="badge {% if invoice.status == 'paid' %}bg-success{% elif invoice.status == 'partially_paid' %}bg-warning text-dark{% else %}bg-danger{% endif %} text-uppercase fs-6">
+                    {{ invoice.status.replace('_', ' ') }}
+                </span>
+            </div>
+            <span class="text-muted small">Generated on {{ invoice.issued_at[:16] if invoice.issued_at else 'N/A' }} | Due: {{ invoice.due_date or 'On Receipt' }}</span>
+        </div>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <a href="{{ url_for('admin.invoice_print', invoice_id=invoice.id) }}" target="_blank" class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-printer me-1"></i> Print / Download Receipt
+            </a>
+            <a href="{{ url_for('admin.invoices_list') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Invoices
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Invoice Card -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4 p-md-5">
+            <!-- Workshop & Invoice Header Info -->
+            <div class="row g-4 mb-4 pb-4 border-bottom">
+                <div class="col-md-6">
+                    <span class="badge bg-primary px-2 py-1 mb-2">SERVICE PROVIDER</span>
+                    <h4 class="fw-bold text-dark mb-1">{{ invoice.workshop_name }}</h4>
+                    <p class="text-muted small mb-1">{{ invoice.workshop_address }}, {{ invoice.workshop_city }}, {{ invoice.workshop_state }} {{ invoice.workshop_pincode }}</p>
+                    <p class="text-muted small mb-0"><i class="bi bi-telephone me-1"></i>{{ invoice.workshop_phone }} | <i class="bi bi-envelope me-1"></i>{{ invoice.workshop_email }}</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="small text-muted mb-1">Invoice Number: <strong class="text-dark font-monospace fs-6">{{ invoice.invoice_number }}</strong></div>
+                    <div class="small text-muted mb-1">Booking Ref: <strong class="text-dark font-monospace">#{{ invoice.booking_number }}</strong></div>
+                    <div class="small text-muted mb-1">Invoice Date: <strong>{{ invoice.issued_at[:10] if invoice.issued_at else 'N/A' }}</strong></div>
+                    {% if invoice.payment_method %}
+                    <div class="small text-muted mb-1">Payment Method: <strong class="text-dark text-uppercase">{{ invoice.payment_method.replace('_', ' ') }}</strong></div>
+                    {% endif %}
+                    {% if invoice.paid_at %}
+                    <div class="small text-success fw-semibold"><i class="bi bi-check2-circle me-1"></i>Paid At: {{ invoice.paid_at[:16] }}</div>
+                    {% endif %}
+                    {% if invoice.payment_transaction_id %}
+                    <div class="small text-muted">Transaction ID: <span class="font-monospace text-secondary">{{ invoice.payment_transaction_id }}</span></div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Customer & Vehicle Columns -->
+            <div class="row g-4 mb-4 pb-4 border-bottom">
+                <div class="col-md-6">
+                    <h6 class="text-muted text-uppercase fw-bold small mb-2">Customer Details</h6>
+                    <h5 class="fw-bold mb-1">{{ invoice.customer_name }}</h5>
+                    <div class="small text-muted mb-1"><i class="bi bi-envelope me-1"></i>{{ invoice.customer_email }}</div>
+                    <div class="small text-muted"><i class="bi bi-telephone me-1"></i>{{ invoice.customer_phone }}</div>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-muted text-uppercase fw-bold small mb-2">Serviced Vehicle</h6>
+                    <h5 class="fw-bold mb-1">{{ invoice.brand }} {{ invoice.vehicle_model }}</h5>
+                    <div class="small text-muted mb-1">Variant: {{ invoice.vehicle_variant }} | Fuel: {{ invoice.fuel_type }}</div>
+                    <div class="small text-muted">Reg Number: <span class="badge bg-light text-dark border font-monospace">{{ invoice.registration_number }}</span></div>
+                </div>
+            </div>
+
+            <!-- Itemized Line Items Table -->
+            <h6 class="text-muted text-uppercase fw-bold small mb-3">Itemized Services &amp; Spare Parts</h6>
+            <div class="table-responsive mb-4">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">#</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th class="text-center">Qty / Hours</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end pe-3">Total Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td class="ps-3 text-muted">{{ loop.index }}</td>
+                            <td>
+                                <strong class="text-dark d-block">{{ item.description }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border text-uppercase" style="font-size: 0.7rem;">
+                                    {{ item.item_type }}
+                                </span>
+                            </td>
+                            <td class="text-center font-monospace">{{ item.quantity }}</td>
+                            <td class="text-end font-monospace">₹{{ "%.2f"|format(item.unit_price) }}</td>
+                            <td class="text-end pe-3 fw-bold font-monospace">₹{{ "%.2f"|format(item.total_price) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No line items registered on this invoice.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Financial Totals Summary -->
+            <div class="row justify-content-end">
+                <div class="col-md-6 col-lg-5">
+                    <div class="card bg-light border-0 p-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Subtotal (Items):</span>
+                            <span class="fw-semibold font-monospace">₹{{ "%.2f"|format(invoice.subtotal) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Labor Charges:</span>
+                            <span class="fw-semibold font-monospace">₹{{ "%.2f"|format(invoice.labor_charges|default(0.0)) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">GST / Tax Amount:</span>
+                            <span class="fw-semibold font-monospace">₹{{ "%.2f"|format(invoice.tax_amount) }}</span>
+                        </div>
+                        {% if invoice.discount_amount > 0 %}
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Promotional Discount:</span>
+                            <span class="fw-semibold font-monospace">-₹{{ "%.2f"|format(invoice.discount_amount) }}</span>
+                        </div>
+                        {% endif %}
+                        <hr class="my-2">
+                        <div class="d-flex justify-content-between mb-2 fs-5 fw-bold">
+                            <span>Grand Total:</span>
+                            <span class="text-dark font-monospace">₹{{ "%.2f"|format(invoice.grand_total) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 text-success fw-semibold">
+                            <span>Amount Paid:</span>
+                            <span class="font-monospace">₹{{ "%.2f"|format(invoice.paid_amount) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between fs-6 fw-bold text-danger border-top pt-2">
+                            <span>Balance Due:</span>
+                            <span class="font-monospace">₹{{ "%.2f"|format(invoice.balance_due) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Audit Trail -->
+            {% if invoice.payments %}
+            <div class="mt-5 pt-4 border-top">
+                <h6 class="text-muted text-uppercase fw-bold small mb-3"><i class="bi bi-clock-history me-1"></i> Recorded Payment Transactions</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Transaction Ref</th>
+                                <th>Method</th>
+                                <th>Date &amp; Time</th>
+                                <th>Status</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in invoice.payments %}
+                            <tr>
+                                <td class="font-monospace">{{ p.payment_reference or p.transaction_id or 'TXN-' ~ p.id }}</td>
+                                <td class="text-uppercase"><span class="badge bg-light text-dark border">{{ p.payment_method }}</span></td>
+                                <td class="small text-muted">{{ (p.payment_date or p.created_at or '')[:19] }}</td>
+                                <td>
+                                    <span class="badge bg-{% if (p.payment_status or p.status) == 'completed' %}success{% elif (p.payment_status or p.status) == 'pending' %}warning text-dark{% else %}danger{% endif %} text-uppercase">
+                                        {{ p.payment_status or p.status }}
+                                    </span>
+                                </td>
+                                <td class="text-end fw-bold font-monospace text-success">₹{{ "%.2f"|format(p.amount) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if invoice.notes %}
+            <div class="mt-4 pt-3 border-top">
+                <span class="text-muted small fw-bold text-uppercase d-block mb-1">Invoice Notes:</span>
+                <p class="text-muted small mb-0">{{ invoice.notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

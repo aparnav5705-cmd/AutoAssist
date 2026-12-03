@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Emergency Roadside #{{ req.id }} – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.roadside_list') }}">Roadside</a></li>
+            <li class="breadcrumb-item active">Dispatch #{{ req.id }}</li>
+        </ol>
+    </nav>
+
+    <!-- Header & Progress Card -->
+    <div class="card border-0 shadow-sm mb-4 border-top border-4 border-danger">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <div>
+                    <span class="badge {{ req.progress.badge_class }} fs-6 px-3 py-2 mb-2">
+                        {{ req.progress.label }}
+                    </span>
+                    <h2 class="fw-bold mb-1 text-danger">Emergency Roadside Assistance #{{ req.id }}</h2>
+                    <p class="text-muted mb-0">
+                        Dispatched: {{ req.created_at }} | Emergency Workshop: <strong>{{ req.workshop_name }}</strong>
+                    </p>
+                </div>
+                <div>
+                    {% if req.status not in ('completed', 'cancelled') %}
+                    <form method="POST" action="{{ url_for('customer.cancel_roadside', request_id=req.id) }}"
+                          onsubmit="return confirm('Are you sure you want to cancel this emergency roadside assistance call?');" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-x-circle me-1"></i> Cancel Callout
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Milestone Progress Bar -->
+            <div class="bg-light p-3 rounded">
+                <div class="d-flex justify-content-between text-muted small fw-bold mb-2">
+                    <span class="text-danger"><i class="bi bi-broadcast me-1"></i>Stage: {{ req.progress.label }}</span>
+                    <span>{{ req.progress.percentage }}% Completed</span>
+                </div>
+                <div class="progress mb-2" style="height: 10px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-danger" 
+                         role="progressbar" style="width: {{ req.progress.percentage }}%;"></div>
+                </div>
+                <div class="small text-muted">
+                    <i class="bi bi-info-circle me-1"></i> {{ req.progress.description }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Assigned Technician & ETA -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 fw-bold">
+                    <i class="bi bi-tools text-danger me-2"></i>Emergency Response Technician
+                </div>
+                <div class="card-body">
+                    {% if req.mechanic_name %}
+                    <div class="d-flex align-items-center mb-3 p-3 bg-light rounded">
+                        <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0">{{ req.mechanic_name }}</h5>
+                            <div class="text-muted small">Specialization: {{ req.mechanic_specialization or 'Certified Roadside Master' }}</div>
+                            {% if req.mechanic_phone %}
+                            <div class="mt-1">
+                                <a href="tel:{{ req.mechanic_phone }}" class="btn btn-sm btn-success">
+                                    <i class="bi bi-telephone-fill me-1"></i> Call Technician: {{ req.mechanic_phone }}
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning text-center py-3 mb-3">
+                        <i class="bi bi-hourglass-split fs-3"></i>
+                        <p class="mb-0 mt-2 small fw-bold">Technician allocation in progress by the emergency dispatch manager.</p>
+                    </div>
+                    {% endif %}
+
+                    {% if req.estimated_arrival_time %}
+                    <div class="alert alert-info py-2 mb-3">
+                        <i class="bi bi-clock-history me-1"></i> Estimated Arrival Time: <strong>{{ req.estimated_arrival_time }}</strong>
+                    </div>
+                    {% endif %}
+
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0">
+                            <span class="text-muted d-block small">Emergency Location:</span>
+                            <span class="fw-bold text-danger"><i class="bi bi-geo-alt me-1"></i>{{ req.location_address }}</span>
+                        </li>
+                        <li class="list-group-item px-0">
+                            <span class="text-muted d-block small">Reported Breakdown Issue:</span>
+                            <span class="fw-semibold">{{ req.issue_description }}</span>
+                        </li>
+                        <li class="list-group-item px-0">
+                            <span class="text-muted d-block small">Registered Contact Phone:</span>
+                            <span>{{ req.contact_phone }}</span>
+                        </li>
+                        {% if req.service_notes %}
+                        <li class="list-group-item px-0">
+                            <span class="text-muted d-block small">Dispatch Notes / Technical Updates:</span>
+                            <span>{{ req.service_notes }}</span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workshop & Vehicle Info -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3 fw-bold">
+                    <i class="bi bi-shop text-primary me-2"></i>Responding Service Center
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h5 class="fw-bold mb-1">{{ req.workshop_name }}</h5>
+                        <p class="text-muted small mb-0">{{ req.workshop_address }}, {{ req.workshop_city }}</p>
+                        <p class="text-muted small">
+                            <i class="bi bi-telephone-fill me-1 text-success"></i>Hotline: 
+                            <a href="tel:{{ req.workshop_phone }}" class="text-decoration-none fw-bold">{{ req.workshop_phone }}</a>
+                        </p>
+                    </div>
+
+                    <div class="p-3 bg-light rounded mb-3">
+                        <div class="fw-bold mb-2"><i class="bi bi-car-front-fill me-1"></i>Stranded Vehicle</div>
+                        {% if req.brand %}
+                        <div><strong>{{ req.brand }} {{ req.vehicle_model }}</strong> ({{ req.vehicle_variant }})</div>
+                        <div class="small text-muted">Plate: <strong>{{ req.registration_number }}</strong> | Fuel: {{ req.fuel_type }} | Color: {{ req.color }}</div>
+                        {% else %}
+                        <div class="text-muted small">Vehicle details not specified during callout.</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="card bg-light border-0">
+                        <div class="card-body">
+                            <h6 class="fw-bold mb-1"><i class="bi bi-shield-exclamation text-warning me-1"></i>Emergency Safety Checklist</h6>
+                            <ul class="small text-muted mb-0 ps-3">
+                                <li>Switch on your hazard warning blinkers immediately.</li>
+                                <li>If on a highway, exit the car on the passenger side away from traffic.</li>
+                                <li>Wait behind the crash barrier or on the embankment if safe to do so.</li>
+                                <li>Keep your mobile phone charged and lines open for technician calls.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

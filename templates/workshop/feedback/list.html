@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Feedback & Reviews – {{ workshop.name }} – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('workshop.dashboard') }}" class="text-decoration-none">Workshop Portal</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Customer Feedback</li>
+        </ol>
+    </nav>
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h1 class="h3 fw-bold mb-0">
+                    <i class="bi bi-star-fill text-warning me-2"></i>Customer Reviews & Ratings
+                </h1>
+                <span class="badge bg-warning text-dark fs-6 fw-bold">
+                    <i class="bi bi-star-fill me-1"></i>{{ summary.avg_rating }} / 5.0
+                </span>
+            </div>
+            <p class="text-muted mb-0">Direct customer reviews submitted for completed services at <strong>{{ workshop.name }}</strong>.</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-light text-secondary border px-3 py-2 fs-6">
+                Total Reviews: <strong>{{ summary.total_reviews }}</strong>
+            </span>
+        </div>
+    </div>
+
+    <!-- Rating Summary Metric Card -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100 text-center p-4">
+                <div class="display-3 fw-bold text-warning mb-1">{{ summary.avg_rating }}</div>
+                <div class="text-warning fs-5 mb-2">
+                    {% set r_round = summary.avg_rating|round|int %}
+                    {% for i in range(r_round) %}
+                        <i class="bi bi-star-fill"></i>
+                    {% endfor %}
+                    {% for i in range(5 - r_round) %}
+                        <i class="bi bi-star text-muted"></i>
+                    {% endfor %}
+                </div>
+                <p class="text-muted mb-0 small">Based on {{ summary.total_reviews }} verified customer reviews</p>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 h-100 p-4">
+                <h6 class="fw-bold mb-3 text-secondary">Rating Breakdown</h6>
+                {% for star in range(5, 0, -1) %}
+                {% set count = summary.stars_distribution[star] %}
+                {% set pct = summary.stars_percentage[star] %}
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <div style="width: 60px;" class="small fw-semibold text-dark">
+                        {{ star }} <i class="bi bi-star-fill text-warning"></i>
+                    </div>
+                    <div class="progress flex-grow-1" style="height: 10px;">
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: {{ pct }}%;" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div style="width: 60px;" class="small text-muted text-end">
+                        {{ count }} ({{ pct }}%)
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Filter Tabs -->
+    <div class="d-flex gap-2 mb-4 flex-wrap">
+        <a href="{{ url_for('workshop.feedback_list') }}" class="btn btn-sm {% if not selected_min_rating %}btn-dark fw-bold{% else %}btn-outline-secondary{% endif %}">
+            All Reviews ({{ summary.total_reviews }})
+        </a>
+        {% for star in (5, 4, 3) %}
+        <a href="{{ url_for('workshop.feedback_list', min_rating=star) }}" class="btn btn-sm {% if selected_min_rating == star %}btn-warning fw-bold text-dark{% else %}btn-outline-secondary{% endif %}">
+            {{ star }}+ Stars
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Reviews List -->
+    {% if reviews %}
+    <div class="row g-3">
+        {% for r in reviews %}
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h6 class="fw-bold mb-0 text-dark">{{ r.customer_name }}</h6>
+                                <span class="badge bg-light text-muted border font-monospace" style="font-size: 0.75rem;">
+                                    Booking #{{ r.booking_number }}
+                                </span>
+                                <span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.75rem;">
+                                    {{ r.brand }} {{ r.vehicle_model }} ({{ r.registration_number }})
+                                </span>
+                            </div>
+                            <div class="text-warning">
+                                {% for i in range(r.rating) %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% endfor %}
+                                {% for i in range(5 - r.rating) %}
+                                    <i class="bi bi-star text-muted"></i>
+                                {% endfor %}
+                                <span class="fw-bold ms-1 text-dark">{{ r.rating }}/5</span>
+                            </div>
+                        </div>
+                        <small class="text-muted"><i class="bi bi-calendar-event me-1"></i>{{ r.created_at[:16] }}</small>
+                    </div>
+
+                    {% if r.comments %}
+                    <p class="mb-0 text-muted fst-italic bg-light p-3 rounded mt-2 border">
+                        &ldquo;{{ r.comments }}&rdquo;
+                    </p>
+                    {% else %}
+                    <p class="mb-0 text-muted small fst-italic mt-2">No written comments provided.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card shadow-sm border-0 py-5 text-center">
+        <div class="card-body">
+            <i class="bi bi-chat-square-quote display-4 text-muted mb-3 d-block"></i>
+            <h5 class="fw-bold">No Reviews Found</h5>
+            <p class="text-muted">{% if selected_min_rating %}No customer reviews match the selected rating filter.{% else %}When customers complete their service bookings and leave feedback, their ratings and reviews will appear here.{% endif %}</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

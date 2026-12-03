@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Roadside Assistance – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1 text-danger"><i class="bi bi-geo-alt-fill me-2"></i>Roadside Assistance</h2>
+            <p class="text-muted mb-0">Emergency breakdown dispatch, towing support, battery jump-starts, and on-site recovery.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('customer.new_roadside') }}" class="btn btn-danger">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> Request Emergency Assistance
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Filter Bar -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body py-2">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="text-muted small fw-bold me-2"><i class="bi bi-funnel me-1"></i>Filter Status:</span>
+                <a href="{{ url_for('customer.roadside_list') }}" 
+                   class="btn btn-sm {% if not current_status %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                    All
+                </a>
+                {% for st in valid_statuses %}
+                <a href="{{ url_for('customer.roadside_list', status=st) }}" 
+                   class="btn btn-sm {% if current_status == st %}btn-danger{% else %}btn-outline-secondary{% endif %}">
+                    {{ st.replace('_', ' ').title() }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {% if not requests %}
+    <div class="card border-0 shadow-sm text-center py-5">
+        <div class="card-body">
+            <i class="bi bi-shield-check text-success" style="font-size: 3.5rem;"></i>
+            <h4 class="mt-3 fw-bold">No Active Roadside Emergencies</h4>
+            <p class="text-muted mb-4">You currently have no emergency breakdown requests logged.</p>
+            <a href="{{ url_for('customer.new_roadside') }}" class="btn btn-outline-danger">
+                <i class="bi bi-exclamation-triangle me-1"></i> Request On-Site Help If Stranded
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="row g-4">
+        {% for req in requests %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm h-100 position-relative">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge {{ req.progress.badge_class }} px-2 py-1">
+                            {{ req.progress.label }}
+                        </span>
+                        <span class="small text-muted">{{ req.created_at[:10] }}</span>
+                    </div>
+
+                    <h5 class="card-title fw-bold mb-1">Dispatch #{{ req.id }}</h5>
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-shop me-1"></i> {{ req.workshop_name }}
+                    </p>
+
+                    <div class="bg-light p-2 rounded mb-3 small">
+                        <div class="mb-1 text-truncate" title="{{ req.location_address }}">
+                            <strong class="text-danger"><i class="bi bi-geo-alt me-1"></i>Location:</strong> {{ req.location_address }}
+                        </div>
+                        <div class="mb-1 text-truncate" title="{{ req.issue_description }}">
+                            <strong>Issue:</strong> {{ req.issue_description }}
+                        </div>
+                        <div>
+                            <strong>Contact:</strong> {{ req.contact_phone }}
+                        </div>
+                    </div>
+
+                    <!-- Progress bar -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between text-muted small mb-1">
+                            <span>Stage: {{ req.progress.label }}</span>
+                            <span>{{ req.progress.percentage }}%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-danger" role="progressbar" style="width: {{ req.progress.percentage }}%;"></div>
+                        </div>
+                    </div>
+
+                    {% if req.mechanic_name %}
+                    <div class="small text-muted mb-3">
+                        <i class="bi bi-person-fill me-1 text-success"></i> Tech: <strong>{{ req.mechanic_name }}</strong>
+                        {% if req.mechanic_phone %}({{ req.mechanic_phone }}){% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small text-muted">{{ req.progress.label }}</span>
+                        <a href="{{ url_for('customer.roadside_details', request_id=req.id) }}" class="btn btn-outline-danger btn-sm">
+                            Live Tracking <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

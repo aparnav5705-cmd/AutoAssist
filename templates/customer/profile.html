@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Navigation Breadcrumbs -->
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small">
+                    <li class="breadcrumb-item"><a href="{{ url_for('customer.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Profile</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 d-flex align-items-center">
+                        <i class="bi bi-person-badge text-primary me-2"></i> Customer Profile
+                    </h5>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('customer.edit_profile') }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-pencil-square me-1"></i> Edit Profile
+                        </a>
+                        <a href="{{ url_for('customer.change_password') }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-key-fill me-1"></i> Change Password
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-4 mb-4 pb-4 border-bottom">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle p-4" style="width: 80px; height: 80px;">
+                            <i class="bi bi-person-fill fs-1"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold mb-1">{{ user.name }}</h3>
+                            <span class="badge bg-primary text-uppercase me-2">{{ user.role }}</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle text-capitalize">{{ user.status }}</span>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-semibold d-block">Full Name</label>
+                            <div class="fs-6 fw-medium text-dark">{{ user.name }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-semibold d-block">Email Address</label>
+                            <div class="fs-6 fw-medium text-dark font-monospace">{{ user.email }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-semibold d-block">Phone Number</label>
+                            <div class="fs-6 fw-medium text-dark">{{ user.phone }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-semibold d-block">Garage Vehicles</label>
+                            <div class="fs-6 fw-medium text-dark">
+                                <a href="{{ url_for('customer.vehicles') }}" class="text-decoration-none">
+                                    {{ vehicles_count }} Vehicle(s) Registered <i class="bi bi-arrow-right-short"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-semibold d-block">Member Since</label>
+                            <div class="fs-6 text-muted">{{ user.created_at }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-semibold d-block">Last Profile Update</label>
+                            <div class="fs-6 text-muted">{{ user.updated_at }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light py-3 d-flex justify-content-between align-items-center">
+                    <a href="{{ url_for('customer.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                    <a href="{{ url_for('customer.edit_profile') }}" class="btn btn-outline-primary btn-sm">
+                        Update Information
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

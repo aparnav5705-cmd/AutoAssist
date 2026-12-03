@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Accessories Inventory – AutoAssist Workshop{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="h3 fw-bold mb-1">
+                <i class="bi bi-bag-check text-success me-2"></i>Accessories Inventory Management
+            </h2>
+            <p class="text-muted small mb-0">
+                Manage vehicle accessories, dashcams, inflators, diagnostic tools, and update warehouse stock.
+            </p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addAccessoryModal">
+                <i class="bi bi-plus-circle me-1"></i> Add New Accessory
+            </button>
+            <a href="{{ url_for('workshop.tyres_list') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-disc me-1"></i> Manage Tyres
+            </a>
+            <a href="{{ url_for('workshop.orders_list') }}" class="btn btn-outline-info">
+                <i class="bi bi-box-seam me-1"></i> Customer Orders
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="card shadow-sm border-0 mb-4 bg-light">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('workshop.accessories_list') }}" class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <input type="text" name="q" class="form-control form-control-sm" placeholder="Search name, description, compatible vehicles..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="category" class="form-select form-select-sm">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-check form-switch pt-1">
+                        <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="inStockCheck" {% if in_stock_only %}checked{% endif %}>
+                        <label class="form-check-label small" for="inStockCheck">In Stock Only</label>
+                    </div>
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-success btn-sm w-100">
+                        <i class="bi bi-search me-1"></i> Search
+                    </button>
+                    <a href="{{ url_for('workshop.accessories_list') }}" class="btn btn-outline-secondary btn-sm" title="Reset">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Accessories Table -->
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Accessory Name & Details</th>
+                        <th>Category</th>
+                        <th>Compatibility</th>
+                        <th>Price</th>
+                        <th>Stock Level</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if accessories %}
+                        {% for acc in accessories %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ acc.name }}</div>
+                                    <div class="small text-muted text-truncate" style="max-width: 320px;">
+                                        {{ acc.description or "No description provided." }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ acc.category }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">{{ acc.compatible_vehicles or "Universal" }}</span>
+                                </td>
+                                <td class="fw-bold text-success">
+                                    ₹{{ "%.2f"|format(acc.price) }}
+                                </td>
+                                <td>
+                                    {% if acc.stock_quantity > 15 %}
+                                        <span class="badge bg-success">{{ acc.stock_quantity }} in stock</span>
+                                    {% elif acc.stock_quantity > 0 %}
+                                        <span class="badge bg-warning text-dark">{{ acc.stock_quantity }} low stock</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Out of stock</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if acc.is_active == 1 %}
+                                        <span class="badge bg-success-subtle text-success border border-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <!-- Quick Stock Update Button -->
+                                        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#stockModal{{ acc.id }}" title="Update Stock">
+                                            <i class="bi bi-box me-1"></i> Stock
+                                        </button>
+                                        <!-- Edit Accessory Button -->
+                                        <a href="{{ url_for('workshop.edit_accessory_route', accessory_id=acc.id) }}" class="btn btn-outline-secondary btn-sm" title="Edit Accessory">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <!-- Toggle Status Form -->
+                                        <form method="POST" action="{{ url_for('workshop.toggle_accessory_status_route', accessory_id=acc.id) }}" class="d-inline">
+                                            <button type="submit" class="btn btn-sm {% if acc.is_active == 1 %}btn-outline-danger{% else %}btn-outline-success{% endif %}" title="{% if acc.is_active == 1 %}Deactivate{% else %}Activate{% endif %}">
+                                                <i class="bi {% if acc.is_active == 1 %}bi-toggle-on text-danger{% else %}bi-toggle-off text-success{% endif %}"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    <!-- Quick Stock Modal -->
+                                    <div class="modal fade text-start" id="stockModal{{ acc.id }}" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <form method="POST" action="{{ url_for('workshop.update_accessory_stock_route', accessory_id=acc.id) }}">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title h6 fw-bold">Update Stock: {{ acc.name }}</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <p class="text-muted small mb-3">
+                                                            Current stock is <strong>{{ acc.stock_quantity }} units</strong>. You can set an exact quantity or adjust up/down.
+                                                        </p>
+                                                        <div class="mb-3">
+                                                            <label class="form-label small fw-semibold">Update Mode</label>
+                                                            <div class="d-flex gap-3">
+                                                                <div class="form-check">
+                                                                    <input class="form-check-input" type="radio" name="mode" id="accModeSet{{ acc.id }}" value="set" checked>
+                                                                    <label class="form-check-label small" for="accModeSet{{ acc.id }}">Set exact quantity</label>
+                                                                </div>
+                                                                <div class="form-check">
+                                                                    <input class="form-check-input" type="radio" name="mode" id="accModeAdjust{{ acc.id }}" value="adjust">
+                                                                    <label class="form-check-label small" for="accModeAdjust{{ acc.id }}">Add / Subtract units</label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label small fw-semibold">Quantity</label>
+                                                            <input type="number" name="quantity" class="form-control" value="{{ acc.stock_quantity }}" required>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-success btn-sm">Save Stock</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-bag-x display-6 d-block mb-2"></i>
+                                No accessories match your criteria. Click "Add New Accessory" to populate your inventory.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Accessory Modal -->
+<div class="modal fade" id="addAccessoryModal" tabindex="-1" aria-labelledby="addAccessoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('workshop.add_accessory_route') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="addAccessoryModalLabel">
+                        <i class="bi bi-plus-circle text-success me-2"></i>Add New Accessory
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold small">Product Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. 4K Dual Dash Cam with Night Vision" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
+                            <input type="text" name="category" class="form-control" list="existingCategories" placeholder="Electronics, Interior, etc." required>
+                            <datalist id="existingCategories">
+                                {% for cat in categories %}
+                                    <option value="{{ cat }}">
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-semibold small">Description</label>
+                            <textarea name="description" class="form-control" rows="2" placeholder="Key features, specifications, box contents..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Compatible Vehicles</label>
+                            <input type="text" name="compatible_vehicles" class="form-control" value="Universal" placeholder="e.g. Universal, SUV / Sedan, OBD2 compliant">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold small">Price (₹) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" min="0.01" name="price" class="form-control" placeholder="0.00" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold small">Initial Stock <span class="text-danger">*</span></label>
+                            <input type="number" min="0" name="stock_quantity" class="form-control" value="20" required>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_active" value="1" id="addAccActive" checked>
+                                <label class="form-check-label fw-semibold small" for="addAccActive">Active and Available in Customer Store</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-save me-1"></i> Register Accessory
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

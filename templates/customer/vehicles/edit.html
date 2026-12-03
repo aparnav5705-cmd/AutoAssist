@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Vehicle – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="py-5" style="background-color: #0B1120; min-height: calc(100vh - 140px);">
+    <div class="container py-lg-3" style="max-width: 720px;">
+        <div class="card border-saas p-4 p-md-5" style="background-color: #151F30;">
+            <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom border-saas">
+                <div>
+                    <h4 class="fw-bold text-white mb-1">
+                        <i class="bi bi-pencil-square text-accent me-2"></i>Edit Vehicle Info
+                    </h4>
+                    <p class="text-secondary-subtle small mb-0">Update specifications for {{ vehicle.make or vehicle.brand }} {{ vehicle.model }} ({{ vehicle.registration_number }}).</p>
+                </div>
+                <a href="{{ url_for('customer.vehicles') }}" class="btn btn-dark-surface btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                </a>
+            </div>
+
+            <form method="POST" action="{{ url_for('customer.edit_vehicle', vehicle_id=vehicle.id) }}" novalidate>
+                <!-- Vehicle Category -->
+                <div class="mb-4">
+                    <label class="form-label text-white small fw-semibold d-block mb-2">Vehicle Category *</label>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <input type="radio" class="btn-check" name="vehicle_type" id="vtype_car" value="Car"
+                                   {% if (vehicle.vehicle_type or 'Car') != 'Two-Wheeler' %}checked{% endif %}>
+                            <label class="btn btn-dark-surface w-100 py-3 px-3 text-start border border-saas d-flex align-items-center gap-3" for="vtype_car">
+                                <span class="rounded-3 p-2 bg-warning bg-opacity-10 text-accent">
+                                    <i class="bi bi-car-front-fill fs-4"></i>
+                                </span>
+                                <span>
+                                    <span class="d-block fw-bold text-white">Cars</span>
+                                    <small class="text-secondary-subtle">Hatchback, Sedan, MUV</small>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <input type="radio" class="btn-check" name="vehicle_type" id="vtype_tw" value="Two-Wheeler"
+                                   {% if vehicle.vehicle_type == 'Two-Wheeler' %}checked{% endif %}>
+                            <label class="btn btn-dark-surface w-100 py-3 px-3 text-start border border-saas d-flex align-items-center gap-3" for="vtype_tw">
+                                <span class="rounded-3 p-2 bg-info bg-opacity-10 text-info">
+                                    <i class="bi bi-bicycle fs-4"></i>
+                                </span>
+                                <span>
+                                    <span class="d-block fw-bold text-white">Two-Wheelers</span>
+                                    <small class="text-secondary-subtle">Motorcycles &amp; Scooters</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-white small fw-semibold">Registration Number</label>
+                    <input type="text" class="form-control form-control-dark font-monospace" value="{{ vehicle.registration_number }}" disabled readonly>
+                    <small class="text-secondary-subtle">Registration number cannot be altered.</small>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-white small fw-semibold">Brand / Make</label>
+                        <select id="vehicle_brand_select" name="brand" class="form-select form-control-dark" required></select>
+                        <div id="custom_brand_wrap" class="mt-2" style="display: none;">
+                            <input type="text" id="custom_brand_input" name="custom_brand" class="form-control form-control-dark" placeholder="Enter vehicle brand name">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label text-white small fw-semibold">Model Name</label>
+                        <select id="vehicle_model_select" name="model" class="form-select form-control-dark" required></select>
+                        <div id="custom_model_wrap" class="mt-2" style="display: none;">
+                            <input type="text" id="custom_model_input" name="custom_model" class="form-control form-control-dark" placeholder="Enter vehicle model name">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label text-white small fw-semibold">Manufacturing Year</label>
+                        <input type="number" name="year" class="form-control form-control-dark" value="{{ vehicle.year }}" min="1970" max="2027" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label text-white small fw-semibold">Fuel Type</label>
+                        <select id="vehicle_fuel_select" name="fuel_type" class="form-select form-control-dark"></select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label text-white small fw-semibold">Color</label>
+                        <input type="text" name="color" class="form-control form-control-dark" value="{{ vehicle.color or '' }}">
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-white small fw-semibold">Variant / Engine CC</label>
+                        <input type="text" name="variant" class="form-control form-control-dark" value="{{ vehicle.variant or '' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white small fw-semibold">Current Odometer (km)</label>
+                        <input type="number" name="odometer" class="form-control form-control-dark" value="{{ vehicle.odometer or 0 }}" min="0">
+                    </div>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-gold btn-hero shadow-sm">
+                        <i class="bi bi-check2-circle me-2"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.btn-check:checked + label {
+    border-color: #F5B301 !important;
+    background-color: rgba(245, 179, 1, 0.12) !important;
+    box-shadow: 0 0 0 1px rgba(245, 179, 1, 0.45);
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const catalogData = {{ vehicle_catalog | tojson }};
+    window.initAutoAssistVehicleSelector({
+        catalogData: catalogData,
+        categoryInputs: document.querySelectorAll('input[name="vehicle_type"]'),
+        brandSelect: document.getElementById("vehicle_brand_select"),
+        modelSelect: document.getElementById("vehicle_model_select"),
+        customBrandWrap: document.getElementById("custom_brand_wrap"),
+        customBrandInput: document.getElementById("custom_brand_input"),
+        customModelWrap: document.getElementById("custom_model_wrap"),
+        customModelInput: document.getElementById("custom_model_input"),
+        fuelSelect: document.getElementById("vehicle_fuel_select"),
+        initialCategory: {{ (vehicle.vehicle_type or 'Car') | tojson }},
+        initialBrand: {{ (vehicle.brand or vehicle.make or '') | tojson }},
+        initialModel: {{ (vehicle.model or '') | tojson }},
+        initialFuel: {{ (vehicle.fuel_type or 'Petrol') | tojson }}
+    });
+});
+</script>
+{% endblock %}

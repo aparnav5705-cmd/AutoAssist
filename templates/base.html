@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AutoAssist – Smart Vehicle Care Platform{% endblock %}</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Automotive Design System CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100 project-wallpaper text-white">
+
+    <!-- Primary SaaS Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-saas sticky-top py-2 px-1">
+        <div class="container-fluid px-lg-4">
+            <!-- Brand Logo & Name -->
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.index') }}">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-3 p-1" style="background: rgba(245, 179, 1, 0.12); border: 1px solid rgba(245, 179, 1, 0.35);">
+                    <i class="bi bi-shield-fill-check fs-4 text-accent"></i>
+                </div>
+                <span class="fw-bold tracking-tight fs-4 text-white">Auto<span class="text-accent">Assist</span></span>
+            </a>
+            
+            <!-- Mobile Toggle -->
+            <button class="navbar-toggler border-saas" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation Links -->
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'main.index' and not request.query_string %}active{% endif %}" href="{{ url_for('main.index') }}">
+                            Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint in ('main.services', 'customer.services') %}active{% endif %}" href="{{ url_for('customer.services') if session.get('user_role') == 'customer' else url_for('main.services') }}">
+                            Services
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.index') }}#about-section">
+                            About
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main.index') }}#contact-section">
+                            Contact
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Authentication & Portal Navigation -->
+                <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0">
+                    {% if session.get('user_id') %}
+                        <!-- Active Portal Quick Access -->
+                        {% if session.get('user_role') == 'workshop_admin' %}
+                            <a href="{{ url_for('workshop.dashboard') }}" class="btn btn-dark-surface btn-sm d-none d-sm-inline-flex align-items-center gap-1">
+                                <i class="bi bi-speedometer2 text-accent"></i> Dashboard
+                            </a>
+                        {% elif session.get('user_role') == 'mechanic' %}
+                            <a href="{{ url_for('mechanic.dashboard') }}" class="btn btn-dark-surface btn-sm d-none d-sm-inline-flex align-items-center gap-1">
+                                <i class="bi bi-tools text-accent"></i> Mechanic Console
+                            </a>
+                        {% elif session.get('user_role') == 'customer' %}
+                            <a href="{{ url_for('customer.dashboard') }}" class="btn btn-dark-surface btn-sm rounded-pill px-3 py-1 d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-speedometer2 text-accent"></i> Dashboard
+                            </a>
+                        {% endif %}
+
+                        <!-- User Profile Dropdown -->
+                        <div class="dropdown">
+                            <button class="btn btn-dark-surface dropdown-toggle btn-sm d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle text-accent"></i>
+                                <span>{{ session.get('user_name', 'Account') }}</span>
+                                <span class="badge bg-warning text-dark text-uppercase" style="font-size: 0.65rem;">
+                                    {{ session.get('user_role') }}
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                {% if session.get('user_role') == 'customer' %}
+                                    <li class="dropdown-header text-uppercase small fw-bold">MY ACCOUNT</li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('customer.profile') }}"><i class="bi bi-person me-2 text-accent"></i> My Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item text-danger fw-semibold" href="{{ url_for('auth.logout') }}">
+                                            <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                                        </a>
+                                    </li>
+                                {% elif session.get('user_role') == 'workshop_admin' %}
+                                    <li class="dropdown-header text-uppercase small fw-bold">WORKSHOP ADMIN</li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('workshop.profile') }}"><i class="bi bi-shop me-2 text-accent"></i> Workshop Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item text-danger fw-semibold" href="{{ url_for('auth.logout') }}">
+                                            <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                                        </a>
+                                    </li>
+                                {% elif session.get('user_role') == 'mechanic' %}
+                                    <li class="dropdown-header text-uppercase small fw-bold">TECHNICIAN</li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('mechanic.profile') }}"><i class="bi bi-person-badge me-2 text-accent"></i> Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item text-danger fw-semibold" href="{{ url_for('auth.logout') }}">
+                                            <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                                        </a>
+                                    </li>
+                                {% elif session.get('user_role') == 'admin' %}
+                                    <li class="dropdown-header text-uppercase small fw-bold">SYSTEM ADMIN</li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2 me-2 text-accent"></i> Admin Dashboard</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item text-danger fw-semibold" href="{{ url_for('auth.logout') }}">
+                                            <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-dark-surface btn-sm px-3">
+                            <i class="bi bi-box-arrow-in-right me-1 text-accent"></i> Sign In
+                        </a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-gold btn-sm px-3 shadow-sm">
+                            <i class="bi bi-person-plus-fill me-1"></i> Register
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Role-Based Secondary Navigation Bar -->
+    {% if session.get('user_role') == 'mechanic' %}
+        <nav class="portal-subnav py-1 px-3 d-none d-md-block shadow-sm">
+            <div class="container-fluid px-lg-4">
+                <ul class="nav nav-pills flex-row flex-nowrap overflow-auto gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link py-1 px-2 {% if request.endpoint == 'mechanic.dashboard' %}active{% endif %}" href="{{ url_for('mechanic.dashboard') }}">
+                            <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link py-1 px-2 {% if request.endpoint in ('mechanic.jobs', 'mechanic.job_details') %}active{% endif %}" href="{{ url_for('mechanic.jobs') }}">
+                            <i class="bi bi-tools me-1"></i> My Jobs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link py-1 px-2 {% if request.endpoint == 'mechanic.history' %}active{% endif %}" href="{{ url_for('mechanic.history') }}">
+                            <i class="bi bi-clock-history me-1"></i> Service History
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link py-1 px-2 {% if request.endpoint == 'mechanic.profile' %}active{% endif %}" href="{{ url_for('mechanic.profile') }}">
+                            <i class="bi bi-person-badge me-1"></i> Profile
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    {% endif %}
+
+    <!-- Flash Messages Container -->
+    <div class="container-fluid px-lg-4 mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm d-flex align-items-center" role="alert">
+                        <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                        <div class="flex-grow-1">{{ message }}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow-1">
+        {% if unauthorized_error %}
+            <div class="container py-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-8 col-lg-6 text-center">
+                        <div class="card shadow border-0 p-4 p-md-5 bg-white rounded-4">
+                            <div class="text-danger mb-3">
+                                <i class="bi bi-shield-slash-fill display-1"></i>
+                            </div>
+                            <h2 class="fw-bold text-danger">403 – Access Forbidden</h2>
+                            <p class="text-muted mt-2">
+                                Your account role (<code>{{ user_role }}</code>) does not have permission to access this module.
+                                This area requires one of the following roles:
+                                <strong>{{ allowed_roles|join(', ') }}</strong>.
+                            </p>
+                            <div class="d-flex justify-content-center gap-2 mt-4">
+                                <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-house me-1"></i> Return Home
+                                </a>
+                                {% if session.get('user_role') == 'customer' %}
+                                    <a href="{{ url_for('customer.dashboard') }}" class="btn btn-primary">
+                                        <i class="bi bi-speedometer2 me-1"></i> Customer Portal
+                                    </a>
+                                {% elif session.get('user_role') == 'workshop_admin' %}
+                                    <a href="{{ url_for('workshop.dashboard') }}" class="btn btn-success">
+                                        <i class="bi bi-gear-fill me-1"></i> Workshop Portal
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            {% block content %}{% endblock %}
+        {% endif %}
+    </main>
+
+    <!-- Footer / Contact Section -->
+    <footer id="contact-section" class="bg-saas-primary text-secondary-subtle mt-auto pt-5 pb-4 border-top border-saas">
+        <div class="container-fluid px-lg-4">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4">
+                    <h5 class="text-white fw-bold d-flex align-items-center mb-3">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-3 p-1 me-2" style="background: rgba(245, 179, 1, 0.12); border: 1px solid rgba(245, 179, 1, 0.35);">
+                            <i class="bi bi-shield-fill-check fs-5 text-accent"></i>
+                        </div>
+                        Auto<span class="text-accent">Assist</span>
+                    </h5>
+                    <p class="small text-secondary-subtle mb-3">
+                        Smart Vehicle Care Platform – <em>Smart Vehicle Care, Simplified.</em> Connecting vehicle owners, certified multi-brand workshops, and expert mechanics with transparent digital workflows.
+                    </p>
+                    <div class="small d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge bg-saas-elevated text-success border border-saas">
+                            <i class="bi bi-database-check me-1"></i> SQLite Relational Core
+                        </span>
+                        <span class="badge bg-saas-elevated text-info border border-saas">
+                            <i class="bi bi-shield-lock me-1"></i> Parameterized SQL
+                        </span>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6 class="text-white fw-semibold mb-3">Core Modules</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><a href="{{ url_for('customer.new_booking') if session.get('user_role') == 'customer' else url_for('auth.login') }}" class="text-secondary-subtle text-decoration-none hover-white">Book Service</a></li>
+                        <li class="mb-2"><a href="{{ url_for('customer.services') if session.get('user_role') == 'customer' else url_for('main.services') }}" class="text-secondary-subtle text-decoration-none hover-white">Services Catalog</a></li>
+                        <li class="mb-2"><a href="{{ url_for('customer.vehicles') if session.get('user_role') == 'customer' else url_for('auth.login') }}" class="text-secondary-subtle text-decoration-none hover-white">My Vehicle Garage</a></li>
+                        <li class="mb-2"><a href="{{ url_for('customer.bookings') if session.get('user_role') == 'customer' else url_for('auth.login') }}" class="text-secondary-subtle text-decoration-none hover-white">Service Tracking</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6 class="text-white fw-semibold mb-3">Account &amp; Access</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><a href="{{ url_for('auth.login') }}" class="text-secondary-subtle text-decoration-none hover-white">Sign In</a></li>
+                        <li class="mb-2"><a href="{{ url_for('auth.register') }}" class="text-secondary-subtle text-decoration-none hover-white">Customer Registration</a></li>
+                        <li class="mb-2"><a href="{{ url_for('customer.history') if session.get('user_role') == 'customer' else url_for('auth.login') }}" class="text-secondary-subtle text-decoration-none hover-white">Service History</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h6 class="text-white fw-semibold mb-3">Platform Information &amp; Contact</h6>
+                    <div class="p-3 bg-saas-card rounded-3 border border-saas small text-light">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary-subtle"><i class="bi bi-geo-alt me-1 text-accent"></i> Head Office:</span>
+                            <span class="text-white fw-semibold">AutoAssist Tech Park, Bengaluru</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary-subtle"><i class="bi bi-telephone me-1 text-accent"></i> Support Helpline:</span>
+                            <span class="text-white fw-semibold">1800-288-6277 (Toll-Free)</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary-subtle"><i class="bi bi-envelope me-1 text-accent"></i> Email:</span>
+                            <span class="text-white fw-semibold">support@autoassist.in</span>
+                        </div>
+                        <div class="d-flex justify-content-between pt-2 border-top border-saas">
+                            <span class="text-secondary-subtle">Database Engine:</span>
+                            <span class="text-accent font-monospace">SQLite ({{ stats.table_count if stats is defined and stats and stats.table_count else 24 }} Tables Verified)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-3 border-top border-saas d-flex flex-column flex-md-row justify-content-between align-items-center small text-secondary-subtle">
+                <div>&copy; 2026 AutoAssist – Smart Vehicle Care Platform. All rights reserved.</div>
+                <div class="mt-2 mt-md-0">
+                    <span class="text-accent fw-medium">Smart Vehicle Care, Simplified.</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom Application JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

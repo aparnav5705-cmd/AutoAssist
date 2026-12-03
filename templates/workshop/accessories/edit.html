@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Accessory – {{ accessory.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('workshop.dashboard') }}">Workshop</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('workshop.accessories_list') }}">Accessories Inventory</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Edit {{ accessory.name }}</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="bi bi-pencil-square me-2"></i>Edit Accessory Details
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('workshop.edit_accessory_route', accessory_id=accessory.id) }}">
+                        <div class="row g-3">
+                            <div class="col-md-7">
+                                <label class="form-label fw-semibold small">Accessory Name <span class="text-danger">*</span></label>
+                                <input type="text" name="name" class="form-control" value="{{ accessory.name }}" required>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label fw-semibold small">Category <span class="text-danger">*</span></label>
+                                <input type="text" name="category" class="form-control" list="existingCategories" value="{{ accessory.category }}" required>
+                                <datalist id="existingCategories">
+                                    {% for cat in categories %}
+                                        <option value="{{ cat }}">
+                                    {% endfor %}
+                                </datalist>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label fw-semibold small">Description</label>
+                                <textarea name="description" class="form-control" rows="3">{{ accessory.description or '' }}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Compatible Vehicles</label>
+                                <input type="text" name="compatible_vehicles" class="form-control" value="{{ accessory.compatible_vehicles or 'Universal' }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold small">Price (₹) <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="0.01" name="price" class="form-control" value="{{ '%.2f'|format(accessory.price) }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold small">Stock Quantity <span class="text-danger">*</span></label>
+                                <input type="number" min="0" name="stock_quantity" class="form-control" value="{{ accessory.stock_quantity }}" required>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" name="is_active" value="1" id="editAccActive" {% if accessory.is_active == 1 %}checked{% endif %}>
+                                    <label class="form-check-label fw-semibold small" for="editAccActive">Active and Visible to Customers</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                            <a href="{{ url_for('workshop.accessories_list') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Back to Accessories List
+                            </a>
+                            <button type="submit" class="btn btn-success px-4">
+                                <i class="bi bi-check-circle me-1"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

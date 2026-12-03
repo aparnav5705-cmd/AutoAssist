@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Service Categories – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-1">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a href="{{ url_for('workshop.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Categories</li>
+                </ol>
+            </nav>
+            <h2 class="fw-bold mb-0">Service Categories ({{ categories|length }})</h2>
+            <p class="text-muted small mb-0">Classification catalog for automotive maintenance and repair services.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <button type="button" class="btn btn-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                <i class="bi bi-plus-circle me-1"></i> Add Category
+            </button>
+        </div>
+    </div>
+
+    <!-- Category Cards Grid -->
+    <div class="row g-4 mb-4">
+        {% for c in categories %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-circle">
+                                <i class="bi bi-{{ c.icon or 'wrench' }} fs-3"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0 text-dark">{{ c.name }}</h5>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle small">
+                                    Active Category
+                                </span>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            {{ c.description or 'Standard vehicle service classification.' }}
+                        </p>
+                    </div>
+                    <div class="card-footer bg-light border-0 py-2 text-end">
+                        <a href="{{ url_for('workshop.services', category_id=c.id) }}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-eye me-1"></i> View Services
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Add Category Modal -->
+    <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="modalCatLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="modalCatLabel">
+                        <i class="bi bi-tag-fill text-primary me-2"></i> Add New Service Category
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" action="{{ url_for('workshop.categories') }}">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="cat_name" class="form-label fw-semibold">Category Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="cat_name" name="name" placeholder="e.g. Transmission & Gearbox" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cat_desc" class="form-label fw-semibold">Description</label>
+                            <textarea class="form-control" id="cat_desc" name="description" rows="2" placeholder="Brief summary of services under this category..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cat_icon" class="form-label fw-semibold">Bootstrap Icon Name</label>
+                            <input type="text" class="form-control font-monospace" id="cat_icon" name="icon" value="wrench" placeholder="e.g. gear, wrench, cpu, shield-check">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm fw-semibold">Save Category</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

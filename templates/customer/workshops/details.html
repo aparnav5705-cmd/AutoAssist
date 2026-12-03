@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}{{ workshop.name }} – Certified Auto Center – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.workshops') }}" class="text-decoration-none">Workshops</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ workshop.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Workshop Header Card -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                        <h2 class="h3 fw-bold mb-0 text-dark">{{ workshop.name }}</h2>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                            <i class="bi bi-patch-check-fill me-1"></i>Certified Service Partner
+                        </span>
+                        <span class="badge bg-warning-subtle text-dark border border-warning-subtle">
+                            <i class="bi bi-star-fill text-warning me-1"></i>{{ "%.1f"|format(workshop.avg_rating) }} ({{ workshop.review_count }} Reviews)
+                        </span>
+                    </div>
+                    <p class="text-muted mb-3">{{ workshop.description }}</p>
+
+                    <div class="row g-2 text-muted small">
+                        <div class="col-sm-6">
+                            <i class="bi bi-geo-alt-fill text-danger me-2"></i>
+                            <strong>Address:</strong> {{ workshop.address }}, {{ workshop.city }}, {{ workshop.state }} {{ workshop.pincode }}
+                        </div>
+                        <div class="col-sm-6">
+                            <i class="bi bi-telephone-fill text-primary me-2"></i>
+                            <strong>Phone:</strong> {{ workshop.phone }}
+                        </div>
+                        <div class="col-sm-6">
+                            <i class="bi bi-envelope-fill text-secondary me-2"></i>
+                            <strong>Email:</strong> {{ workshop.email }}
+                        </div>
+                        <div class="col-sm-6">
+                            <i class="bi bi-clock-fill text-info me-2"></i>
+                            <strong>Hours:</strong> {{ workshop.opening_time }} – {{ workshop.closing_time }}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('customer.new_booking', workshop_id=workshop.id, type='normal') }}" class="btn btn-primary btn-lg shadow-sm">
+                            <i class="bi bi-calendar-plus me-1"></i>Book Normal Service
+                        </a>
+                        <div class="btn-group" role="group">
+                            <a href="{{ url_for('customer.new_booking', workshop_id=workshop.id, type='quick') }}" class="btn btn-outline-warning btn-sm">
+                                <i class="bi bi-lightning-charge me-1"></i>Quick Service
+                            </a>
+                            <a href="{{ url_for('customer.new_booking', workshop_id=workshop.id, type='roadside') }}" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-shield-shaded me-1"></i>Roadside Help
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content: Services Catalog & Reviews -->
+    <div class="row g-4">
+        <!-- Services Menu -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-tools text-primary me-2"></i>Available Services & Pricing
+                    </h5>
+                    <span class="badge bg-primary rounded-pill">{{ workshop.services|length }} Packages</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if workshop.services %}
+                        <div class="list-group list-group-flush">
+                            {% for svc in workshop.services %}
+                            <div class="list-group-item p-3 d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div class="me-auto">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <span class="badge bg-secondary-subtle text-secondary small">
+                                            <i class="bi bi-tag-fill me-1"></i>{{ svc.category_name }}
+                                        </span>
+                                        <h6 class="fw-bold mb-0 text-dark">{{ svc.name }}</h6>
+                                    </div>
+                                    <p class="text-muted small mb-1">{{ svc.description }}</p>
+                                    <span class="text-muted small">
+                                        <i class="bi bi-stopwatch me-1"></i>Estimated: {{ svc.estimated_duration or svc.estimated_duration_minutes }} mins
+                                    </span>
+                                </div>
+                                <div class="text-end ms-sm-3">
+                                    <div class="h5 fw-bold text-success mb-2">₹{{ "%.2f"|format(svc.price or svc.base_price) }}</div>
+                                    <a href="{{ url_for('customer.new_booking', workshop_id=workshop.id, service_id=svc.id) }}" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-check-circle me-1"></i>Select & Book
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="p-4 text-center text-muted">
+                            <i class="bi bi-wrench d-block display-5 mb-2"></i>
+                            <p class="mb-0">This workshop currently has no active service packages listed.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar: Reviews & Quick Help -->
+        <div class="col-lg-4">
+            <!-- Reviews Card -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-chat-quote-fill text-warning me-2"></i>Customer Reviews
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if workshop.reviews %}
+                        {% for rev in workshop.reviews %}
+                        <div class="border-bottom pb-2 mb-2 {% if loop.last %}border-bottom-0 pb-0 mb-0{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-semibold text-dark small">{{ rev.customer_name }}</span>
+                                <div class="text-warning small">
+                                    {% for i in range(rev.rating) %}★{% endfor %}
+                                </div>
+                            </div>
+                            <p class="text-muted small mb-1 fst-italic">"{{ rev.comments }}"</p>
+                            <small class="text-muted" style="font-size: 0.75rem;">{{ rev.created_at[:10] }}</small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted small mb-0 text-center py-2">
+                            No customer reviews yet. Be the first to book and rate!
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Booking Assurance Card -->
+            <div class="card shadow-sm border-0 bg-primary-subtle text-primary-emphasis">
+                <div class="card-body p-3">
+                    <h6 class="fw-bold mb-2">
+                        <i class="bi bi-shield-check text-primary me-2"></i>AutoAssist Guarantee
+                    </h6>
+                    <ul class="small mb-0 ps-3">
+                        <li>Verified OEM-standard replacement parts</li>
+                        <li>Certified master technicians on duty</li>
+                        <li>Live status tracking and digital invoicing</li>
+                        <li>Free cancellation prior to service start</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Emergency Dispatch #{{ req.id }} – AutoAssist Workshop{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('workshop.dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('workshop.roadside_list') }}">Roadside</a></li>
+            <li class="breadcrumb-item active">Dispatch #{{ req.id }}</li>
+        </ol>
+    </nav>
+
+    <!-- Header Card -->
+    <div class="card border-0 shadow-sm mb-4 border-top border-4 border-danger">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <div>
+                    <span class="badge {{ req.progress.badge_class }} fs-6 px-3 py-2 mb-2">
+                        {{ req.progress.label }}
+                    </span>
+                    <h2 class="fw-bold mb-1 text-danger">Emergency Roadside Dispatch #{{ req.id }}</h2>
+                    <p class="text-muted mb-0">
+                        Received: {{ req.created_at }} | Driver: <strong>{{ req.customer_name }}</strong> (Hotline: {{ req.contact_phone }})
+                    </p>
+                </div>
+                <div>
+                    {% if req.status in ('requested', 'pending') %}
+                    <form method="POST" action="{{ url_for('workshop.accept_roadside', request_id=req.id) }}" class="d-inline">
+                        <button type="submit" class="btn btn-warning px-3 fw-bold">
+                            <i class="bi bi-check-circle-fill me-1"></i> Accept Request & Allocate Tech
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Milestone Progress Bar -->
+            <div class="bg-light p-3 rounded">
+                <div class="d-flex justify-content-between text-muted small fw-bold mb-2">
+                    <span class="text-danger"><i class="bi bi-broadcast me-1"></i>Stage: {{ req.progress.label }}</span>
+                    <span>{{ req.progress.percentage }}%</span>
+                </div>
+                <div class="progress mb-2" style="height: 10px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-danger" 
+                         role="progressbar" style="width: {{ req.progress.percentage }}%;"></div>
+                </div>
+                <div class="small text-muted">
+                    <i class="bi bi-info-circle me-1"></i> {{ req.progress.description }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Technician Assignment & Status Transition Forms -->
+        <div class="col-lg-7">
+            <!-- 1. Certified Technician Dispatch Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 fw-bold">
+                    <i class="bi bi-person-fill-gear text-danger me-2"></i>Certified Mechanic Assignment
+                </div>
+                <div class="card-body p-4">
+                    {% if req.mechanic_name %}
+                    <div class="alert alert-success d-flex align-items-center mb-3">
+                        <i class="bi bi-check-circle-fill fs-3 me-3"></i>
+                        <div>
+                            <strong>Assigned Technician: {{ req.mechanic_name }}</strong>
+                            <div class="small">Specialization: {{ req.mechanic_specialization }} | Phone: {{ req.mechanic_phone }}</div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning mb-3">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> No mechanic allocated yet. Select an available technician below to dispatch to the breakdown scene.
+                    </div>
+                    {% endif %}
+
+                    {% if req.status not in ('completed', 'cancelled') %}
+                    <form method="POST" action="{{ url_for('workshop.assign_mechanic_roadside', request_id=req.id) }}">
+                        <div class="mb-3">
+                            <label for="mechanic_id" class="form-label fw-bold">Select Active Technician <span class="text-danger">*</span></label>
+                            <select class="form-select" id="mechanic_id" name="mechanic_id" required>
+                                <option value="" disabled {% if not req.assigned_mechanic_id %}selected{% endif %}>Select certified technician...</option>
+                                {% for m in mechanics %}
+                                <option value="{{ m.id }}" 
+                                    {% if req.assigned_mechanic_id == m.id %}selected{% endif %}
+                                    {% if not m.is_available and req.assigned_mechanic_id != m.id %}disabled{% endif %}>
+                                    {{ m.name }} – {{ m.specialization }} ({{ m.experience_years }} yrs) 
+                                    [{{ m.availability_status.title() }}{% if m.active_jobs_count > 0 %} - {{ m.active_jobs_count }} active jobs{% endif %}]
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="estimated_arrival_time" class="form-label fw-bold">Estimated Arrival Time (ETA)</label>
+                            <input type="text" class="form-control" id="estimated_arrival_time" name="estimated_arrival_time"
+                                   value="{{ req.estimated_arrival_time or '' }}" placeholder="e.g. 20-30 minutes, 11:45 AM">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="assign_notes" class="form-label fw-bold">Assignment Instructions</label>
+                            <textarea class="form-control" id="assign_notes" name="notes" rows="2" 
+                                      placeholder="e.g. Bring hydraulic jack and spare 12V 65Ah battery...">{{ req.service_notes or '' }}</textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-send-fill me-1"></i> {% if req.assigned_mechanic_id %}Reassign Technician{% else %}Dispatch Technician{% endif %}
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 2. Status Transition Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 fw-bold">
+                    <i class="bi bi-arrow-repeat text-primary me-2"></i>Update Emergency Lifecycle Status
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('workshop.update_roadside_status_route', request_id=req.id) }}">
+                        <div class="mb-3">
+                            <label for="status" class="form-label fw-bold">Transition Status <span class="text-danger">*</span></label>
+                            <select class="form-select form-select-lg" id="status" name="status" required>
+                                {% for st in valid_statuses %}
+                                <option value="{{ st }}" {% if req.status == st %}selected{% endif %}>
+                                    {{ loop.index }}. {{ st.replace('_', ' ').title() }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="status_eta" class="form-label fw-bold">Updated ETA / Time of Arrival</label>
+                            <input type="text" class="form-control" id="status_eta" name="estimated_arrival_time"
+                                   value="{{ req.estimated_arrival_time or '' }}" placeholder="e.g. Arrived on scene / ETA 10 mins">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="status_notes" class="form-label fw-bold">Technician / Recovery Notes</label>
+                            <textarea class="form-control" id="status_notes" name="notes" rows="3"
+                                      placeholder="Technical notes on repair, jump-start performed, vehicle test drive cleared...">{{ req.service_notes or '' }}</textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{{ url_for('workshop.roadside_list') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Back to Queue
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4 fw-bold">
+                                <i class="bi bi-check2-circle me-1"></i> Save Status & Notify Customer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Breakdown Coordinates & Details -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 fw-bold">
+                    <i class="bi bi-geo-alt text-danger me-2"></i>Practical Breakdown Location (No Fake GPS)
+                </div>
+                <div class="card-body">
+                    <div class="p-3 bg-light rounded mb-3">
+                        <span class="text-muted small fw-bold d-block text-danger">EXACT LOCATION</span>
+                        <h5 class="fw-bold mt-1 text-danger">
+                            <i class="bi bi-pin-map-fill me-1"></i>{{ req.location_address }}
+                        </h5>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="text-muted small fw-bold d-block">REPORTED ISSUE</span>
+                        <div class="p-3 border rounded bg-white mt-1">
+                            <i class="bi bi-exclamation-circle text-danger me-1"></i>
+                            <strong>{{ req.issue_description }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="text-muted small fw-bold d-block">CUSTOMER DIRECT HOTLINE</span>
+                        <div class="mt-1">
+                            <a href="tel:{{ req.contact_phone }}" class="btn btn-success btn-sm">
+                                <i class="bi bi-telephone-fill me-1"></i> Call Customer: {{ req.contact_phone }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h6 class="fw-bold mb-2"><i class="bi bi-car-front-fill me-1"></i>Stranded Vehicle Details</h6>
+                    {% if req.brand %}
+                    <div><strong>{{ req.brand }} {{ req.vehicle_model }}</strong> ({{ req.vehicle_variant }})</div>
+                    <div class="small text-muted">Plate: <strong>{{ req.registration_number }}</strong></div>
+                    <div class="small text-muted">Fuel: {{ req.fuel_type }} | Color: {{ req.color }}</div>
+                    {% else %}
+                    <div class="text-muted small">No specific vehicle model registered.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

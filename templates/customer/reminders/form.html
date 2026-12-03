@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Reminder{% else %}New Maintenance Reminder{% endif %} – AutoAssist{% endblock %}
+
+{% block content %}
+<div class="py-4" style="background-color: #0B1120; min-height: calc(100vh - 140px);">
+    <div class="container py-2" style="max-width: 760px;">
+
+        <!-- Header -->
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-1 small">
+                        <li class="breadcrumb-item"><a href="{{ url_for('customer.dashboard') }}" class="text-secondary-subtle text-decoration-none">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('customer.maintenance_reminders') }}" class="text-secondary-subtle text-decoration-none">Reminders</a></li>
+                        <li class="breadcrumb-item active text-accent" aria-current="page">{% if is_edit %}Edit{% else %}New{% endif %} Reminder</li>
+                    </ol>
+                </nav>
+                <h3 class="text-white fw-bold mb-0">
+                    <i class="bi bi-alarm text-accent me-2"></i>{% if is_edit %}Edit Maintenance Reminder{% else %}Schedule Maintenance Reminder{% endif %}
+                </h3>
+                <p class="text-secondary-subtle small mb-0">Vehicle-specific service schedules, oil changes, tyre checks, and policy renewals.</p>
+            </div>
+            <a href="{{ url_for('customer.maintenance_reminders', vehicle_id=preselect_vehicle_id) }}" class="btn btn-dark-surface btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Reminders
+            </a>
+        </div>
+
+        <!-- Form Card -->
+        <div class="card border-saas shadow-lg" style="background-color: #151F30;">
+            <div class="card-body p-4 p-md-5">
+                <form method="POST">
+                    
+                    <!-- 1. Vehicle Selection (Vehicle-Specific Isolation) -->
+                    <div class="mb-4">
+                        <label for="vehicle_id" class="form-label text-white fw-semibold small">
+                            <i class="bi bi-car-front text-accent me-1"></i> Select Registered Vehicle <span class="text-danger">*</span>
+                        </label>
+                        {% if vehicles %}
+                        <select name="vehicle_id" id="vehicle_id" class="form-select form-select-dark" required>
+                            <option value="" disabled {% if not preselect_vehicle_id and not reminder %}selected{% endif %}>-- Choose a vehicle from your garage --</option>
+                            {% for v in vehicles %}
+                            <option value="{{ v.id }}" {% if (reminder and reminder.vehicle_id == v.id) or (not reminder and preselect_vehicle_id == v.id) %}selected{% endif %}>
+                                [{{ v.vehicle_type or 'Car' }}] {{ v.brand or v.make }} {{ v.model }} (Plate: {{ v.registration_number }}) - {{ v.year }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="text-secondary-subtle small mt-1" style="font-size: 0.75rem;">
+                            Each registered vehicle maintains its own dedicated maintenance and inspection records.
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning border-0 p-3 small mb-0">
+                            <i class="bi bi-exclamation-triangle me-1"></i> You don't have any registered vehicles in your garage yet.
+                            <a href="{{ url_for('customer.add_vehicle') }}" class="alert-link ms-1">Register a vehicle first &rarr;</a>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- 2. Reminder Category (The 7 Specified Types) -->
+                    <div class="mb-4">
+                        <label for="reminder_type" class="form-label text-white fw-semibold small">
+                            <i class="bi bi-tags text-accent me-1"></i> Maintenance Category <span class="text-danger">*</span>
+                        </label>
+                        <select name="reminder_type" id="reminder_type" class="form-select form-select-dark" onchange="onCategoryChange()" required>
+                            {% for rtype in reminder_types %}
+                            <option value="{{ rtype }}" {% if (reminder and reminder.reminder_type == rtype) or (not reminder and preselect_type == rtype) %}selected{% endif %}>
+                                {{ rtype }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="text-secondary-subtle small mt-1" style="font-size: 0.75rem;">
+                            Select service category to automatically categorize and color-code your reminder.
+                        </div>
+                    </div>
+
+                    <!-- 3. Reminder Title -->
+                    <div class="mb-4">
+                        <label for="title" class="form-label text-white fw-semibold small">
+                            <i class="bi bi-card-heading text-accent me-1"></i> Reminder Title <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="title" id="title" class="form-control form-control-dark" 
+                               value="{{ reminder.title if reminder else (preselect_type or 'Engine Oil Change') ~ ' Service' }}" 
+                               placeholder="e.g. 10,000 km Synthetic Oil Renewal" required>
+                    </div>
+
+                    <!-- 4. Due Date & Quick Interval Helpers -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="due_date" class="form-label text-white fw-semibold small mb-0">
+                                <i class="bi bi-calendar-event text-accent me-1"></i> Maintenance Due Date <span class="text-danger">*</span>
+                            </label>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-dark-surface btn-xs" onclick="addMonths(3)">+3 Months</button>
+                                <button type="button" class="btn btn-dark-surface btn-xs" onclick="addMonths(6)">+6 Months</button>
+                                <button type="button" class="btn btn-dark-surface btn-xs" onclick="addMonths(12)">+1 Year</button>
+                            </div>
+                        </div>
+                        <input type="date" name="due_date" id="due_date" class="form-control form-control-dark font-monospace" 
+                               value="{{ reminder.due_date if reminder else '' }}" required>
+                        <div class="text-secondary-subtle small mt-1" style="font-size: 0.75rem;">
+                            AutoAssist will calculate countdown days and notify you when due or overdue.
+                        </div>
+                    </div>
+
+                    <!-- 5. Description / Work Details -->
+                    <div class="mb-4">
+                        <label for="description" class="form-label text-white fw-semibold small">
+                            <i class="bi bi-file-earmark-text text-accent me-1"></i> Description / Specifications (Optional)
+                        </label>
+                        <textarea name="description" id="description" class="form-control form-control-dark" rows="3" 
+                                  placeholder="e.g. Inspect oil viscosity, replace oil filter & washer, check brake fluid level">{{ reminder.description if reminder else '' }}</textarea>
+                    </div>
+
+                    <!-- 6. Additional Notes -->
+                    <div class="mb-4">
+                        <label for="notes" class="form-label text-white fw-semibold small">
+                            <i class="bi bi-sticky text-accent me-1"></i> Workshop or Target Mileage Notes (Optional)
+                        </label>
+                        <input type="text" name="notes" id="notes" class="form-control form-control-dark" 
+                               value="{{ reminder.notes if reminder else '' }}" 
+                               placeholder="e.g. Target odometer: 45,000 km | Policy Number: POL-99214">
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top border-saas">
+                        <a href="{{ url_for('customer.maintenance_reminders', vehicle_id=preselect_vehicle_id) }}" class="btn btn-dark-surface">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-gold px-4 fw-semibold shadow-sm">
+                            <i class="bi bi-check2-circle me-1"></i> {% if is_edit %}Update Reminder{% else %}Save Maintenance Reminder{% endif %}
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function onCategoryChange() {
+    const sel = document.getElementById('reminder_type').value;
+    const titleInput = document.getElementById('title');
+    {% if not is_edit %}
+    if (sel && titleInput) {
+        titleInput.value = sel + " Due";
+    }
+    {% endif %}
+}
+
+function addMonths(months) {
+    const dateInput = document.getElementById('due_date');
+    const now = new Date();
+    now.setMonth(now.getMonth() + months);
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    dateInput.value = `${yyyy}-${mm}-${dd}`;
+}
+
+// Pre-fill default 6 months if creating new and empty
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('due_date');
+    if (dateInput && !dateInput.value) {
+        addMonths(6);
+    }
+});
+</script>
+{% endblock %}
