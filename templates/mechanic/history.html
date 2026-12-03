@@ -51,7 +51,7 @@
                                 </td>
                                 <td>
                                     <div class="text-white small fw-medium">
-                                        {{ b.completion_time.strftime('%Y-%m-%d') if b.completion_time and b.completion_time is hasattr('strftime') else (b.booking_date or 'Completed') }}
+                                        {{ b.completion_time.strftime('%Y-%m-%d') if (b.completion_time and b.completion_time is not string) else ((b.completion_time|string)[:10] if b.completion_time else (b.booking_date or 'Completed')) }}
                                     </div>
                                 </td>
                                 <td>

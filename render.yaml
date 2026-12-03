@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: autoassist
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AUTO_SEED_DB
+        value: "true"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      # For persistent SQLite storage on a paid Render plan, attach a Disk mounted at /var/data
+      # and set DATABASE_PATH=/var/data/autoassist.db (see disk configuration below):
+      # - key: DATABASE_PATH
+      #   value: /var/data/autoassist.db
+    # disk:
+    #   name: autoassist-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
